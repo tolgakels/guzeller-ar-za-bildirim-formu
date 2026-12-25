@@ -766,6 +766,7 @@
     let currentUser = null;
     let recordsCache = [];
     let currentId = null;
+    let forceNewOnSave = true;
     let isSavingForm = false;
     let selectedIds = new Set();
     let zoomedId = null;
@@ -848,6 +849,7 @@
       try { sessionStorage.removeItem('guzeller_auth_token'); } catch {}
       currentUser = null;
       currentId = null;
+      forceNewOnSave = true;
       recordsCache = [];
       selectedIds.clear();
       document.getElementById('appShell').classList.add('hidden');
@@ -1187,8 +1189,13 @@
       if (isSavingForm) return;
       isSavingForm = true;
       try {
-        const records = [...getAll()];
         const data = collectCurrentData();
+        if (forceNewOnSave || !data.id || recordsCache.some(r => r.id === data.id)) {
+          if (forceNewOnSave) data.id = makeFormId();
+        }
+        forceNewOnSave = false;
+
+        const records = [...getAll()];
         const i = records.findIndex(r => r.id === data.id);
         if (i >= 0) records[i] = data; else records.unshift(data);
 
@@ -1214,6 +1221,7 @@
 
     function newForm() {
       currentId = makeFormId();
+      forceNewOnSave = true;
       document.querySelectorAll('.editor input[type="text"], .editor input[type="time"], .editor input[type="datetime-local"], .editor textarea').forEach(el => el.value = '');
       document.querySelectorAll('#nedenChecks input, input[name="durus"]').forEach(el => el.checked = false);
       clearSig('sig1', 'p_sig1');
