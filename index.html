@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b132b" />
-  <title>Güzeller Eğitim Kurumları - Arıza Bildirim Formu</title>
   <link rel="icon" type="image/png" href="logo.png" />
-<link rel="apple-touch-icon" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <title>Güzeller Eğitim Kurumları - Arıza Bildirim Formu</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -766,6 +766,7 @@
     let currentUser = null;
     let recordsCache = [];
     let currentId = null;
+    let isSavingForm = false;
     let selectedIds = new Set();
     let zoomedId = null;
     let dbPromise = null;
@@ -829,7 +830,6 @@
       localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0');
       const client = initSupabase(remember);
 
-      // Diğer depoda kalmış eski oturum anahtarlarını temizle
       const otherStorage = getStorageByRemember(!remember);
       try { otherStorage.removeItem('guzeller_auth_token'); } catch {}
 
@@ -843,6 +843,7 @@
       try { localStorage.removeItem('guzeller_auth_token'); } catch {}
       try { sessionStorage.removeItem('guzeller_auth_token'); } catch {}
       currentUser = null;
+      currentId = null;
       recordsCache = [];
       selectedIds.clear();
       document.getElementById('appShell').classList.add('hidden');
@@ -928,17 +929,21 @@
       if (!q.length) { setSyncStatus(false); return; }
       const remaining = [];
       for (const item of q) {
-        if (item.op === 'delete') {
-          const { error } = await sb.from('formlar').delete().eq('id', item.id).eq('user_id', currentUser.id);
-          if (error) remaining.push(item);
-        } else {
-          const { error } = await sb.from('formlar').upsert({
-            id: item.data.id,
-            user_id: currentUser.id,
-            data: item.data,
-            updated_at: new Date().toISOString()
-          });
-          if (error) remaining.push(item);
+        try {
+          if (item.op === 'delete') {
+            const { error } = await sb.from('formlar').delete().eq('id', item.id).eq('user_id', currentUser.id);
+            if (error) remaining.push(item);
+          } else {
+            const { error } = await sb.from('formlar').upsert({
+              id: item.data.id,
+              user_id: currentUser.id,
+              data: item.data,
+              updated_at: new Date().toISOString()
+            });
+            if (error) remaining.push(item);
+          }
+        } catch {
+          remaining.push(item);
         }
       }
       writeQueue(remaining);
@@ -1142,10 +1147,14 @@
       document.getElementById('sq_durus_yok').textContent = durus === 'YOK' ? '✓' : '';
     }
 
+    function makeFormId() {
+      return 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
     function collectCurrentData() {
       const val = (id) => (document.getElementById(id)?.value || '');
       return {
-        id: currentId || ('f_' + Date.now()),
+        id: currentId || makeFormId(),
         user_id: currentUser?.id || '',
         isoDate: new Date().toISOString().slice(0, 10),
         savedAt: new Date().toLocaleString('tr-TR'),
@@ -1168,24 +1177,35 @@
     }
 
     async function saveForm() {
-      const records = [...getAll()];
-      const data = collectCurrentData();
-      const i = records.findIndex(r => r.id === data.id);
-      if (i >= 0) records[i] = data; else records.unshift(data);
-      await persistRecords(records);
-      currentId = data.id;
-      updateRecCount();
+      if (isSavingForm) return;
+      isSavingForm = true;
+      try {
+        const records = [...getAll()];
+        const data = collectCurrentData();
+        const i = records.findIndex(r => r.id === data.id);
+        if (i >= 0) records[i] = data; else records.unshift(data);
 
-      const q = readQueue().filter(x => x.id !== data.id);
-      q.push({ op: 'upsert', id: data.id, data });
-      writeQueue(q);
-      setSyncStatus(true);
-      await flushQueue();
-      showToast(readQueue().length ? 'Yerel kaydedildi, internet gelince eşitlenecek.' : 'Kaydedildi ve bulutla eşitlendi.');
+        await persistRecords(records);
+        currentId = data.id;
+        updateRecCount();
+
+        const q = readQueue().filter(x => x.id !== data.id);
+        q.push({ op: 'upsert', id: data.id, data });
+        writeQueue(q);
+        setSyncStatus(true);
+
+        await flushQueue();
+        showToast(readQueue().length ? 'Yerel kaydedildi, kuyrukta bekliyor.' : 'Kaydedildi ve bulutla eşitlendi.');
+      } catch (err) {
+        console.error('saveForm error:', err);
+        showToast('Yerel kaydedildi; bulut eşitlemesi sonra denenecek.');
+      } finally {
+        isSavingForm = false;
+      }
     }
 
     function newForm() {
-      currentId = null;
+      currentId = makeFormId();
       document.querySelectorAll('.editor input[type="text"], .editor input[type="time"], .editor input[type="datetime-local"], .editor textarea').forEach(el => el.value = '');
       document.querySelectorAll('#nedenChecks input, input[name="durus"]').forEach(el => el.checked = false);
       clearSig('sig1', 'p_sig1');
@@ -1248,7 +1268,7 @@
           (r.gideren || '').toLowerCase().includes(q) ||
           (r.sorumlu1 || '').toLowerCase().includes(q) ||
           (r.savedAt || '').toLowerCase().includes(q);
-        const rDate = r.isoDate || (r.id && r.id.startsWith('f_') ? new Date(Number(r.id.slice(2))).toISOString().slice(0,10) : '');
+        const rDate = r.isoDate || (r.id && r.id.startsWith('f_') ? new Date(Number(r.id.slice(2).split('_')[0])).toISOString().slice(0,10) : '');
         const matchD = !d || rDate === d;
         return matchQ && matchD;
       });
