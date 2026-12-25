@@ -1003,7 +1003,10 @@
       document.getElementById('recordsPage').classList.toggle('hidden', isForm);
       document.getElementById('navForm').classList.toggle('active', isForm);
       document.getElementById('navRecords').classList.toggle('active', !isForm);
-      if (!isForm) syncFromCloud(false);
+      if (!isForm) {
+        renderRecords();
+        syncFromCloud(false);
+      }
     }
 
     function switchTab(tab) {
@@ -1192,6 +1195,7 @@
         await persistRecords(records);
         currentId = data.id;
         updateRecCount();
+        renderRecords();
 
         const q = readQueue().filter(x => x.id !== data.id);
         q.push({ op: 'upsert', id: data.id, data });
