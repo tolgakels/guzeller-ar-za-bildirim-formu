@@ -989,6 +989,8 @@
       syncPreview();
       setSyncStatus(readQueue().length > 0);
       await syncFromCloud(false);
+      currentId = makeFormId();
+      forceNewOnSave = true;
     }
 
     function updateRecCount() {
@@ -1189,9 +1191,10 @@
       if (isSavingForm) return;
       isSavingForm = true;
       try {
+        if (!currentId) currentId = makeFormId();
         const data = collectCurrentData();
-        if (forceNewOnSave || !data.id || recordsCache.some(r => r.id === data.id)) {
-          if (forceNewOnSave) data.id = makeFormId();
+        if (forceNewOnSave && recordsCache.some(r => r.id === data.id)) {
+          data.id = makeFormId();
         }
         forceNewOnSave = false;
 
