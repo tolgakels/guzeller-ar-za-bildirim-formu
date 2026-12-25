@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b132b" />
+  <title>Güzeller Eğitim Kurumları - Arıza Bildirim Formu</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --navy: #0b132b;
+      --navy-2: #162342;
+      --accent: #1e3a5f;
+      --accent-soft: #eef2f7;
+      --emerald: #0f766e;
+      --red: #b91c1c;
+      --red-dark: #7f1d1d;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --form-border: #1e293b;
+      --radius: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 18px 40px rgba(11, 19, 43, 0.14);
+      --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --print-font: "Segoe UI", Arial, Helvetica, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      touch-action: pan-y;
+    }
+
+    body {
+      font-family: var(--ui-font);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .hidden { display: none !important; }
+
+    /* Giriş Ekranı */
+    .auth-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--line);
+    }
+    .auth-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .auth-head img {
+      width: 46px; height: 46px; object-fit: contain;
+      background: #f8fafc; padding: 4px; border-radius: 10px; border: 1px solid var(--line);
+    }
+    .auth-head h1 { margin: 0; font-size: 17px; color: var(--navy); }
+    .auth-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .auth-remember {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: #334155; font-weight: 600;
+      margin: 4px 0 14px; cursor: pointer;
+    }
+    .auth-remember input { width: 18px; height: 18px; accent-color: var(--navy); }
+    .auth-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .auth-msg { margin-top: 12px; font-size: 12.5px; color: var(--red); min-height: 18px; font-weight: 600; }
+
+    /* Kurumsal Üst Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      background: var(--navy);
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 16px rgba(11, 19, 43, 0.16);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+      background: #fff; padding: 3px; display: grid; place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .brand-text { min-width: 0; }
+    .brand-text strong { display: block; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: #cbd5e1; flex-wrap: wrap; }
+    .offline-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255, 255, 255, 0.1); color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 1px 7px; border-radius: 999px; font-weight: 600; font-size: 10.5px;
+    }
+    .offline-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
+    .offline-dot.pending { background: #fbbf24; }
+
+    .nav-pills {
+      display: inline-flex; background: rgba(255, 255, 255, 0.08);
+      padding: 3px; border-radius: 10px; gap: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button {
+      font-family: var(--ui-font);
+      font-size: 13px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-nav { background: transparent; color: #cbd5e1; padding: 7px 12px; }
+    .btn-nav:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn-nav.active { background: #fff; color: var(--navy); }
+
+    .btn-ghost { background: rgba(255,255,255,0.08); color: #fff; border-color: rgba(255,255,255,0.16); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.15); }
+
+    .btn-save { background: var(--emerald); color: #fff; }
+    .btn-save:hover { background: #115e59; }
+
+    .btn-print { background: var(--red); color: #fff; }
+    .btn-print:hover { background: var(--red-dark); }
+
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--navy-2); }
+
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--line); }
+    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+
+    .btn-danger { background: #fff; color: var(--red); border-color: #fecaca; }
+    .btn-danger:hover { background: #fef2f2; }
+
+    .count-badge {
+      background: var(--navy-2); color: #fff;
+      font-size: 11px; padding: 1px 7px; border-radius: 999px; font-weight: 700;
+    }
+    .btn-nav.active .count-badge { background: var(--navy); color: #fff; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(76px + env(safe-area-inset-top, 0px));
+      right: 18px;
+      z-index: 300;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border-left: 4px solid var(--emerald);
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobil Segmented Switcher */
+    .mobile-tabs {
+      display: none;
+      max-width: 600px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+    }
+    .mobile-tabs-inner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: #e2e8f0; padding: 4px; border-radius: 12px;
+    }
+    .mobile-tabs button { background: transparent; color: #475569; padding: 9px; border-radius: 9px; }
+    .mobile-tabs button.active { background: #fff; color: var(--navy); box-shadow: var(--shadow-sm); }
+
+    /* Ana Layout */
+    .container {
+      max-width: 1380px;
+      margin: 20px auto;
+      padding: 0 16px 32px;
+      display: grid;
+      grid-template-columns: 455px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .container { grid-template-columns: 1fr; }
+      .mobile-tabs { display: block; }
+      .pane-hidden { display: none !important; }
+      .topbar .actions .desktop-only { display: none; }
+      .topbar .brand { padding-left: 56px; }
+    }
+
+    .editor {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 20px 0 12px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-head:first-child { margin-top: 0; }
+    .section-title {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700; color: var(--navy);
+    }
+    .step-num {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: var(--accent-soft); color: var(--navy);
+      display: grid; place-items: center; font-size: 11.5px; font-weight: 800;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field span { font-size: 12px; font-weight: 600; color: #334155; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="time"],
+    input[type="datetime-local"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: var(--ui-font);
+      font-size: 16px;
+      color: var(--text);
+      background: #fff;
+      touch-action: manipulation;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(11, 19, 43, 0.1);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip { position: relative; cursor: pointer; touch-action: manipulation; }
+    .chip input { position: absolute; opacity: 0; pointer-events: none; }
+    .chip span {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+      border-radius: 9px; background: #f8fafc; color: #334155;
+      border: 1px solid #cbd5e1; transition: all 0.14s ease;
+    }
+    .chip input:checked + span {
+      background: var(--navy); color: #fff; border-color: var(--navy);
+    }
+
+    .sig-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+    .sig-card canvas {
+      width: 100%; height: 118px; display: block;
+      touch-action: none; background: #fff;
+      border-radius: 8px; border: 1px solid var(--line);
+    }
+    .sig-footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-top: 8px; font-size: 11.5px; color: var(--muted); font-weight: 600;
+    }
+    .sig-btns { display: inline-flex; gap: 6px; flex-shrink: 0; }
+    .sig-undo { background: #fff; color: var(--navy); border: 1px solid #cbd5e1; padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+    .sig-undo:hover:not(:disabled) { background: #f1f5f9; }
+    .sig-clear { background: #e2e8f0; color: #0f172a; padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+
+    /* A4 Kağıt Şablonu */
+    .paper-shell {
+      background: #e2e8f0;
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 1px solid var(--line);
+      overflow-x: auto;
+    }
+    .paper {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      color: #111827;
+      padding: 10mm 11mm;
+      margin: 0 auto;
+      box-shadow: var(--shadow-md);
+      border-radius: 4px;
+      font-family: var(--print-font);
+      font-size: 11.2px;
+      line-height: 1.4;
+    }
+
+    table.form-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table.form-table td {
+      border: 1px solid var(--form-border);
+      padding: 6px 8px;
+      vertical-align: top;
+      word-wrap: break-word;
+    }
+    .header-brand { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 2px 0; }
+    .header-brand img { width: 48px; height: 54px; object-fit: contain; }
+    .header-brand-text { font-weight: 700; font-size: 11.5px; line-height: 1.25; color: #10183a; text-align: left; }
+    .header-title { font-weight: 700; font-size: 15px; text-align: center; vertical-align: middle !important; letter-spacing: 0.3px; }
+    .doc-meta { font-size: 10px; line-height: 1.5; color: #111827; }
+    .band { background: #e5e7eb; font-weight: 700; font-size: 10.5px; letter-spacing: 0.2px; }
+    .lbl { width: 34%; font-weight: 600; background: #fafafa; color: #1f2937; }
+    .box-check { display: inline-flex; align-items: center; gap: 5px; margin-right: 16px; font-weight: 600; font-size: 10.5px; }
+    .sq {
+      display: inline-block; width: 13px; height: 13px;
+      border: 1.2px solid #111827; text-align: center;
+      line-height: 11.5px; font-size: 11px; font-weight: 700;
+    }
+    .form-value { font-family: var(--print-font); font-size: 11.5px; font-weight: 500; color: #0f172a; }
+    .sig-cell { height: 92px; }
+    .sig-cell img { max-height: 68px; max-width: 100%; display: block; margin: 4px auto 0; }
+
+    /* Kayıtlar Sayfası */
+    .records-page { max-width: 1220px; margin: 22px auto; padding: 0 16px 40px; }
+
+    .kpi-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--card); border-radius: var(--radius); padding: 14px 16px;
+      border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+
+    .records-bar {
+      background: var(--card); border-radius: var(--radius); padding: 14px 16px;
+      margin-bottom: 18px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: var(--shadow-sm); border: 1px solid var(--line);
+    }
+    .records-bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .records-bar input[type="text"] { width: 240px; padding: 9px 12px; font-size: 16px; }
+    .records-bar input[type="date"] { width: 165px; padding: 9px 10px; font-size: 16px; }
+
+    .records-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+
+    .rec-card {
+      background: var(--card); border-radius: var(--radius); border: 1px solid var(--line);
+      padding: 16px; box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .rec-card:hover { transform: translateY(-1px); border-color: #cbd5e1; }
+    .rec-card.selected { border-color: var(--navy); background: #f8fafc; }
+
+    .rec-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .rec-check { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14.5px; color: var(--navy); cursor: pointer; }
+    .rec-check input { width: 18px; height: 18px; accent-color: var(--navy); cursor: pointer; }
+    .rec-date { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: #f1f5f9; color: #334155;
+    }
+    .tag.stop-yes { background: #fef2f2; color: var(--red); }
+    .tag.stop-no { background: #f0fdfa; color: var(--emerald); }
+    .tag.sig-ok { background: var(--accent-soft); color: var(--navy); }
+
+    .rec-body {
+      cursor: pointer; padding: 11px 12px; background: #f8fafc;
+      border: 1px solid var(--line); border-radius: 10px; font-size: 13px; color: #334155;
+    }
+    .rec-actions { display: flex; gap: 7px; margin-top: auto; }
+    .rec-actions button { flex: 1; padding: 8px; font-size: 12.5px; }
+
+    /* Alt Sabit Mobil Eylem Çubuğu */
+    .bottom-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 110;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: none; gap: 8px; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .bottom-bar button { flex: 1; padding: 11px 10px; }
+    @media (max-width: 1100px) { .bottom-bar { display: flex; } }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 220;
+      background: rgba(11, 19, 43, 0.78);
+      display: flex; flex-direction: column; padding: 16px; overflow-y: auto;
+    }
+    .modal-toolbar {
+      max-width: 210mm; width: 100%; margin: 0 auto 12px;
+      background: var(--navy); color: #fff; padding: 11px 15px;
+      border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    #bulkPrintArea { display: none; }
+    @page { size: A4 portrait; margin: 6mm; }
+
+    @media print {
+      body { background: #fff; padding-bottom: 0; }
+      .topbar, .mobile-tabs, .bottom-bar, .toast, #appShell, #authScreen, #zoomModal { display: none !important; }
+      #bulkPrintArea { display: block !important; }
+      .print-page { page-break-after: always; break-after: page; }
+      .print-page:last-child { page-break-after: auto; break-after: auto; }
+      .paper { width: 100%; min-height: auto; box-shadow: none; border-radius: 0; padding: 0; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GİRİŞ EKRANI -->
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-head">
+        <img src="logo.png" alt="Güzeller Eğitim Kurumları Logo" />
+        <div>
+          <h1>Güzeller Eğitim Kurumları</h1>
+          <p>Telefon ve PC ortak hesap girişi</p>
+        </div>
+      </div>
+      <label class="field">
+        <span>E-posta</span>
+        <input type="email" id="authEmail" autocomplete="email" placeholder="ornek@kurum.com" />
+      </label>
+      <label class="field">
+        <span>Şifre</span>
+        <input type="password" id="authPassword" autocomplete="current-password" placeholder="••••••••" />
+      </label>
+      <label class="auth-remember">
+        <input type="checkbox" id="authRemember" checked />
+        <span>Beni hatırla (bu cihazda oturumu açık tut)</span>
+      </label>
+      <div class="auth-actions">
+        <button class="btn-navy" onclick="signInUser()">Giriş Yap</button>
+        <button class="btn-outline" onclick="signUpUser()">Kayıt Ol</button>
+      </div>
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+  </section>
+
+  <!-- UYGULAMA KABUĞU -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo"><img src="logo.png" alt="Güzeller Eğitim Kurumları Logo" /></div>
+        <div class="brand-text">
+          <strong>Güzeller Eğitim Kurumları</strong>
+          <div class="brand-sub">
+            <span id="userEmailLabel">Hesap</span>
+            <span class="offline-pill"><span class="offline-dot" id="syncDot"></span><span id="syncText">Senkron</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-pills">
+        <button class="btn-nav active" id="navForm" onclick="goPage('form')">Form</button>
+        <button class="btn-nav" id="navRecords" onclick="goPage('records')">Kayıtlar <span class="count-badge" id="recCount">0</span></button>
+      </div>
+
+      <div class="actions">
+        <button class="btn-ghost desktop-only" onclick="newForm()">Yeni</button>
+        <button class="btn-save desktop-only" onclick="saveForm()">Kaydet</button>
+        <button class="btn-print desktop-only" onclick="printCurrent()">Yazdır</button>
+        <button class="btn-ghost" onclick="signOutUser()">Çıkış Yap</button>
+      </div>
+    </header>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="mobile-tabs" id="mobileTabs">
+      <div class="mobile-tabs-inner">
+        <button id="tabForm" class="active" onclick="switchTab('form')">Form Düzenle</button>
+        <button id="tabPreview" onclick="switchTab('preview')">A4 Önizleme</button>
+      </div>
+    </div>
+
+    <!-- 1. FORM SAYFASI -->
+    <main class="container" id="formPage">
+      <section class="editor" id="formPane">
+        <div class="section-head">
+          <div class="section-title"><span class="step-num">1</span> Arıza Bildirimi Yapan Bölüm</div>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>Arızanın Çıktığı Saat</span>
+            <input type="time" id="f_saat_cikis" oninput="syncPreview()" />
+          </label>
+          <label class="field">
+            <span>Bakıma Bildirildiği Saat</span>
+            <input type="time" id="f_saat_bildirim" oninput="syncPreview()" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Arızalanan Makine</span>
+          <input type="text" id="f_makine" placeholder="Arızalanan Makine" oninput="syncPreview()" />
+        </label>
+
+        <label class="field">
+          <span>Arızanın Tanımı</span>
+          <textarea id="f_tanim" placeholder="Arızayı kısaca açıklayın..." oninput="syncPreview()"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Bölüm Sorumlusu</span>
+          <input type="text" id="f_sorumlu1" placeholder="Ad Soyad" oninput="syncPreview()" />
+        </label>
+
+        <div class="sig-card">
+          <canvas id="sig1"></canvas>
+          <div class="sig-footer">
+            <span>Bölüm Sorumlusu İmza</span>
+            <div class="sig-btns">
+              <button type="button" class="sig-undo" id="undo_sig1" onclick="undoSig('sig1','p_sig1')" disabled>Geri Al</button>
+              <button type="button" class="sig-clear" onclick="clearSig('sig1','p_sig1')">Temizle</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div class="section-title"><span class="step-num">2</span> Bakım Onarım Bölümü</div>
+        </div>
+
+        <div class="field">
+          <span>Arıza Nedeni</span>
+          <div class="chips" id="nedenChecks">
+            <label class="chip"><input type="checkbox" value="ELEKTRİK" onchange="syncPreview()"><span>Elektrik</span></label>
+            <label class="chip"><input type="checkbox" value="MEKANİK" onchange="syncPreview()"><span>Mekanik</span></label>
+            <label class="chip"><input type="checkbox" value="İNSAN" onchange="syncPreview()"><span>İnsan</span></label>
+            <label class="chip"><input type="checkbox" value="GENEL İŞ" onchange="syncPreview()"><span>Genel İş</span></label>
+            <label class="chip"><input type="checkbox" value="İYİLEŞTİRME" onchange="syncPreview()"><span>İyileştirme</span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>Arızadan Dolayı Duruş</span>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="durus" value="VAR" onchange="syncPreview()"><span>VAR</span></label>
+            <label class="chip"><input type="radio" name="durus" value="YOK" onchange="syncPreview()"><span>YOK</span></label>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>Giderildiği Tarih &amp; Saat</span>
+            <input type="datetime-local" id="f_giderim_tarih" oninput="syncPreview()" />
+          </label>
+          <label class="field">
+            <span>Toplam Çalışma Süresi</span>
+            <input type="text" id="f_sure" placeholder="Örn: 45 dk" oninput="syncPreview()" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Arızayı Gideren</span>
+          <input type="text" id="f_gideren" placeholder="Teknisyen Ad Soyad" oninput="syncPreview()" />
+        </label>
+
+        <label class="field">
+          <span>Kullanılan Yedek Parça</span>
+          <textarea id="f_parca" placeholder="Kullanılan parça/malzeme..." oninput="syncPreview()"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Açıklamalar</span>
+          <textarea id="f_aciklama" placeholder="Ek notlar..." oninput="syncPreview()"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Bölüm Sorumlusu</span>
+          <input type="text" id="f_sorumlu2" placeholder="Ad Soyad" oninput="syncPreview()" />
+        </label>
+
+        <div class="sig-card">
+          <canvas id="sig2"></canvas>
+          <div class="sig-footer">
+            <span>Bölüm Sorumlusu İmza</span>
+            <div class="sig-btns">
+              <button type="button" class="sig-undo" id="undo_sig2" onclick="undoSig('sig2','p_sig2')" disabled>Geri Al</button>
+              <button type="button" class="sig-clear" onclick="clearSig('sig2','p_sig2')">Temizle</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="paper-shell pane-hidden" id="previewPane">
+        <div class="paper" id="livePaper">
+          <table class="form-table">
+            <colgroup>
+              <col style="width: 31%;">
+              <col style="width: 43%;">
+              <col style="width: 26%;">
+            </colgroup>
+            <tr>
+              <td style="vertical-align: middle;">
+                <div class="header-brand">
+                  <img src="logo.png" alt="Logo" />
+                  <div class="header-brand-text">GÜZELLER<br>EĞİTİM<br>KURUMLARI</div>
+                </div>
+              </td>
+              <td class="header-title">ARIZA BİLDİRİM FORMU</td>
+              <td class="doc-meta">
+                Doküman No: İD.FR.09<br>
+                Yayın Tarihi: 12.06.2021<br>
+                Revizyon No:<br>
+                Revizyon Tarihi:<br>
+                Sayfa No: 1
+              </td>
+            </tr>
+          </table>
+          <table class="form-table" style="margin-top: -1px;">
+            <tr><td class="band" colspan="2">*ARIZA BİLDİRİMİ YAPAN BÖLÜM TARAFINDAN DOLDURULACAK</td></tr>
+            <tr><td class="lbl">Arızanın Çıktığı Saat :</td><td class="form-value" id="p_saat_cikis"></td></tr>
+            <tr><td class="lbl">Arızanın Bakıma Bildirildiği Saat :</td><td class="form-value" id="p_saat_bildirim"></td></tr>
+            <tr><td class="lbl">Arızalanan Makine :</td><td class="form-value" id="p_makine"></td></tr>
+            <tr><td class="lbl" style="height: 54px;">Arızanın Tanımı :</td><td class="form-value" id="p_tanim"></td></tr>
+            <tr>
+              <td class="lbl" style="vertical-align: middle;">Bölüm Sorumlusu (isim&amp;imza)</td>
+              <td class="sig-cell"><div class="form-value" id="p_sorumlu1"></div><img id="p_sig1" alt="" /></td>
+            </tr>
+            <tr><td class="band" colspan="2">*BAKIM ONARIM BÖLÜMÜ TARAFINDAN DOLDURULACAK</td></tr>
+            <tr><td class="band" colspan="2">ARIZA NEDENİ</td></tr>
+            <tr>
+              <td colspan="2" id="p_nedenler">
+                <span class="box-check">ELEKTRİK <span class="sq" data-neden="ELEKTRİK"></span></span>
+                <span class="box-check">MEKANİK <span class="sq" data-neden="MEKANİK"></span></span>
+                <span class="box-check">İNSAN <span class="sq" data-neden="İNSAN"></span></span>
+                <span class="box-check">GENEL İŞ <span class="sq" data-neden="GENEL İŞ"></span></span>
+                <span class="box-check">İYİLEŞTİRME <span class="sq" data-neden="İYİLEŞTİRME"></span></span>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2">
+                <span class="box-check" style="margin-right: 40px;">ARIZADAN DOLAYI DURUŞ</span>
+                <span class="box-check">VAR <span class="sq" id="sq_durus_var"></span></span>
+                <span class="box-check">YOK <span class="sq" id="sq_durus_yok"></span></span>
+              </td>
+            </tr>
+            <tr><td class="lbl">Arızanın Giderildiği Tarih&amp;Saat :</td><td class="form-value" id="p_giderim_tarih"></td></tr>
+            <tr><td class="lbl">Arızayı Gideren :</td><td class="form-value" id="p_gideren"></td></tr>
+            <tr><td class="lbl">Toplam Bakım Elemanı Çalışma Süresi :</td><td class="form-value" id="p_sure"></td></tr>
+            <tr><td class="lbl" style="height: 58px;">Kullanılan Yedek Parça :</td><td class="form-value" id="p_parca"></td></tr>
+            <tr><td class="lbl" style="height: 112px;">AÇIKLAMALAR :</td><td class="form-value" id="p_aciklama"></td></tr>
+            <tr>
+              <td class="lbl" style="vertical-align: middle;">Bölüm Sorumlusu (isim&amp;imza)</td>
+              <td class="sig-cell"><div class="form-value" id="p_sorumlu2"></div><img id="p_sig2" alt="" /></td>
+            </tr>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- 2. KAYITLAR SAYFASI -->
+    <section class="records-page hidden" id="recordsPage">
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">Toplam Kayıt</div><div class="kpi-val" id="kpiTotal">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Duruşlu İş</div><div class="kpi-val" id="kpiStop">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Seçili (Toplu Baskı)</div><div class="kpi-val" id="kpiSelected">0</div></div>
+      </div>
+
+      <div class="records-bar">
+        <div class="records-bar-group">
+          <input type="text" id="searchInput" placeholder="Makine, teknisyen veya tarih ara..." oninput="renderRecords()" />
+          <input type="date" id="dateFilter" onchange="renderRecords()" title="Tarihe göre filtrele" />
+          <button class="btn-outline" onclick="clearFilters()">Filtreyi Sıfırla</button>
+          <button class="btn-outline" onclick="syncFromCloud(true)">Buluttan Yenile</button>
+          <button class="btn-outline" onclick="toggleSelectAll()" id="selectAllBtn">Tümünü Seç</button>
+        </div>
+        <div class="records-bar-group">
+          <button class="btn-save" onclick="exportBackupJSON()">Yedek Al (.json)</button>
+          <button class="btn-outline" onclick="document.getElementById('backupFileInput').click()">Yedek Yükle</button>
+          <input type="file" id="backupFileInput" accept="application/json,.json" class="hidden" onchange="importBackupJSON(this.files[0]); this.value='';" />
+          <button class="btn-print" onclick="printSelected()">Toplu Yazdır (<span id="selectedCount">0</span>)</button>
+          <button class="btn-danger" onclick="deleteSelected()">Sil</button>
+        </div>
+      </div>
+      <div class="records-grid" id="recordsGrid"></div>
+    </section>
+
+    <!-- Mobil Alt Bar -->
+    <div class="bottom-bar">
+      <button class="btn-outline" onclick="newForm()">Yeni</button>
+      <button class="btn-save" onclick="saveForm()">Kaydet</button>
+      <button class="btn-print" onclick="printCurrent()">Yazdır</button>
+    </div>
+  </div>
+
+  <!-- Büyütülmüş Modal -->
+  <div class="modal-backdrop hidden" id="zoomModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-toolbar">
+      <strong id="modalTitle">Form Önizleme</strong>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-print" onclick="printZoomed()">Yazdır</button>
+        <button class="btn-ghost" onclick="closeModal()">Kapat</button>
+      </div>
+    </div>
+    <div id="zoomPaperContainer"></div>
+  </div>
+
+  <div id="bulkPrintArea"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://eslfgkedjhjhmmqjnvwt.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_Bs7kFCIssKE1j_leYEXP2w_F4g9gOIa';
+    const REMEMBER_KEY = 'guzeller_remember_session';
+    const STORAGE_KEY = 'guzeller_ariza_formlari_v2';
+    const QUEUE_KEY = 'guzeller_sync_queue_v1';
+    const DB_NAME = 'GuzellerArizaDB';
+    const STORE_NAME = 'formlar';
+
+    let sb = null;
+    let currentUser = null;
+    let recordsCache = [];
+    let currentId = null;
+    let selectedIds = new Set();
+    let zoomedId = null;
+    let dbPromise = null;
+    let toastTimer = null;
+    const sigHistory = { sig1: [], sig2: [] };
+    const sigHandlers = {};
+
+    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      if (e.target && e.target.closest('button, input, textarea, select, label, canvas, .bottom-bar')) return;
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) e.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function setSyncStatus(pending) {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      if (!dot || !txt) return;
+      dot.classList.toggle('pending', pending);
+      txt.textContent = pending ? 'Bekleyen var' : 'Senkron';
+    }
+
+    function getStorageByRemember(remember) {
+      return remember ? window.localStorage : window.sessionStorage;
+    }
+
+    function initSupabase(remember) {
+      const storage = getStorageByRemember(remember);
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { storage, persistSession: true, autoRefreshToken: true }
+      });
+    }
+
+    async function signInUser() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const remember = document.getElementById('authRemember').checked;
+      const msg = document.getElementById('authMsg');
+      msg.textContent = '';
+      localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0');
+      initSupabase(remember);
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { msg.textContent = error.message; return; }
+      await onLoggedIn(data.user);
+    }
+
+    async function signUpUser() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const msg = document.getElementById('authMsg');
+      msg.textContent = '';
+      const { error } = await sb.auth.signUp({ email, password });
+      msg.textContent = error ? error.message : 'Kayıt oluşturuldu. E-postanı doğrulayıp giriş yap.';
+    }
+
+    async function signOutUser() {
+      if (sb) await sb.auth.signOut();
+      currentUser = null;
+      recordsCache = [];
+      selectedIds.clear();
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+      return dbPromise;
+    }
+
+    function readLocalFallback() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+
+    function writeLocalFallback(list) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    function readQueue() {
+      try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch { return []; }
+    }
+
+    function writeQueue(q) {
+      try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch {}
+    }
+
+    async function loadAllRecords() {
+      const db = await openDB();
+      const localList = readLocalFallback();
+      let mergedList = localList;
+      if (db) {
+        const idbList = await new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+        const merged = new Map();
+        localList.forEach(r => { if (r && r.id) merged.set(r.id, r); });
+        idbList.forEach(r => { if (r && r.id) merged.set(r.id, r); });
+        mergedList = [...merged.values()].sort((a, b) => (b.id || '').localeCompare(a.id || ''));
+      }
+      recordsCache = currentUser
+        ? mergedList.filter(r => !r.user_id || r.user_id === currentUser.id)
+        : mergedList;
+      writeLocalFallback(mergedList);
+      return recordsCache;
+    }
+
+    async function persistRecords(list) {
+      const allLocal = readLocalFallback().filter(r => currentUser && r.user_id && r.user_id !== currentUser.id);
+      const merged = [...list, ...allLocal];
+      recordsCache = list;
+      writeLocalFallback(merged);
+      const db = await openDB();
+      if (!db) return;
+      await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        store.clear();
+        merged.forEach(r => store.put(r));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    function getAll() { return recordsCache; }
+
+    async function flushQueue() {
+      if (!currentUser || !navigator.onLine) return;
+      const q = readQueue();
+      if (!q.length) { setSyncStatus(false); return; }
+      const remaining = [];
+      for (const item of q) {
+        if (item.op === 'delete') {
+          const { error } = await sb.from('formlar').delete().eq('id', item.id).eq('user_id', currentUser.id);
+          if (error) remaining.push(item);
+        } else {
+          const { error } = await sb.from('formlar').upsert({
+            id: item.data.id,
+            user_id: currentUser.id,
+            data: item.data,
+            updated_at: new Date().toISOString()
+          });
+          if (error) remaining.push(item);
+        }
+      }
+      writeQueue(remaining);
+      setSyncStatus(remaining.length > 0);
+    }
+
+    async function syncFromCloud(notify = false) {
+      if (!currentUser) return;
+      await flushQueue();
+      if (!navigator.onLine) {
+        await loadAllRecords();
+        updateRecCount();
+        renderRecords();
+        return;
+      }
+      const { data, error } = await sb
+        .from('formlar')
+        .select('id, data, updated_at')
+        .eq('user_id', currentUser.id)
+        .order('updated_at', { ascending: false });
+      if (!error && Array.isArray(data)) {
+        const cloudRecords = data.map(row => ({ ...row.data, id: row.id, user_id: currentUser.id }));
+        await persistRecords(cloudRecords);
+        updateRecCount();
+        renderRecords();
+        if (notify) showToast('Buluttaki kayıtlar güncellendi.');
+      }
+    }
+
+    async function onLoggedIn(user) {
+      currentUser = user;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('userEmailLabel').textContent = user.email || 'Hesap';
+      await loadAllRecords();
+      updateRecCount();
+      syncPreview();
+      setSyncStatus(readQueue().length > 0);
+      await syncFromCloud(false);
+    }
+
+    function updateRecCount() {
+      document.getElementById('recCount').textContent = recordsCache.length;
+      document.getElementById('kpiTotal').textContent = recordsCache.length;
+      document.getElementById('kpiStop').textContent = recordsCache.filter(r => r.durus === 'VAR').length;
+      document.getElementById('kpiSelected').textContent = selectedIds.size;
+    }
+
+    function goPage(page) {
+      const isForm = page === 'form';
+      document.getElementById('formPage').classList.toggle('hidden', !isForm);
+      document.getElementById('mobileTabs').classList.toggle('hidden', !isForm);
+      document.getElementById('recordsPage').classList.toggle('hidden', isForm);
+      document.getElementById('navForm').classList.toggle('active', isForm);
+      document.getElementById('navRecords').classList.toggle('active', !isForm);
+      if (!isForm) syncFromCloud(false);
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabForm').classList.toggle('active', tab === 'form');
+      document.getElementById('tabPreview').classList.toggle('active', tab === 'preview');
+      document.getElementById('formPane').classList.toggle('pane-hidden', tab !== 'form');
+      document.getElementById('previewPane').classList.toggle('pane-hidden', tab !== 'preview');
+    }
+
+    function updateUndoState(canvasId) {
+      const btn = document.getElementById('undo_' + canvasId);
+      if (btn) btn.disabled = !(sigHistory[canvasId] && sigHistory[canvasId].length);
+    }
+
+    function syncSigPreview(canvas, imgId) {
+      const hist = sigHistory[canvas.id] || [];
+      const img = document.getElementById(imgId);
+      if (!hist.length) {
+        img.removeAttribute('src');
+        return;
+      }
+      img.src = canvas.toDataURL('image/png');
+    }
+
+    function setupSignature(canvasId, imgId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      sigHistory[canvasId] = [];
+
+      function paintSnapshot(dataUrl, rect) {
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        if (!dataUrl) return Promise.resolve();
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, 0, 0, rect.width, rect.height);
+            resolve();
+          };
+          img.onerror = resolve;
+          img.src = dataUrl;
+        });
+      }
+
+      async function resize() {
+        const ratio = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width) return;
+        const prev = sigHistory[canvasId].length ? canvas.toDataURL('image/png') : '';
+        canvas.width = rect.width * ratio;
+        canvas.height = rect.height * ratio;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0f172a';
+        await paintSnapshot(prev, rect);
+        syncSigPreview(canvas, imgId);
+        updateUndoState(canvasId);
+      }
+      setTimeout(resize, 60);
+      window.addEventListener('resize', resize);
+
+      function pos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      const start = e => {
+        e.preventDefault();
+        drawing = true;
+        sigHistory[canvasId].push(canvas.toDataURL('image/png'));
+        updateUndoState(canvasId);
+        const p = pos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const move = e => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = pos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        document.getElementById(imgId).src = canvas.toDataURL('image/png');
+      };
+      const end = () => {
+        if (!drawing) return;
+        drawing = false;
+        syncSigPreview(canvas, imgId);
+        updateUndoState(canvasId);
+      };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
+
+      sigHandlers[canvasId] = {
+        undo: async () => {
+          const hist = sigHistory[canvasId];
+          if (!hist || !hist.length) return;
+          const prev = hist.pop();
+          const rect = canvas.getBoundingClientRect();
+          await paintSnapshot(prev, rect);
+          syncSigPreview(canvas, imgId);
+          updateUndoState(canvasId);
+        },
+        clear: () => {
+          sigHistory[canvasId] = [];
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          document.getElementById(imgId).removeAttribute('src');
+          updateUndoState(canvasId);
+        }
+      };
+    }
+
+    function undoSig(canvasId) {
+      if (sigHandlers[canvasId]) sigHandlers[canvasId].undo();
+    }
+
+    function clearSig(canvasId) {
+      if (sigHandlers[canvasId]) sigHandlers[canvasId].clear();
+    }
+
+    function syncPreview() {
+      const pairs = [
+        ['f_saat_cikis', 'p_saat_cikis'], ['f_saat_bildirim', 'p_saat_bildirim'],
+        ['f_makine', 'p_makine'], ['f_tanim', 'p_tanim'], ['f_sorumlu1', 'p_sorumlu1'],
+        ['f_giderim_tarih', 'p_giderim_tarih'], ['f_gideren', 'p_gideren'],
+        ['f_sure', 'p_sure'], ['f_parca', 'p_parca'], ['f_aciklama', 'p_aciklama'], ['f_sorumlu2', 'p_sorumlu2']
+      ];
+      pairs.forEach(([s, d]) => {
+        const src = document.getElementById(s);
+        const dst = document.getElementById(d);
+        if (!src || !dst) return;
+        let v = src.value || '';
+        if (s === 'f_giderim_tarih' && v) v = v.replace('T', ' ');
+        dst.innerText = v;
+      });
+      const nedenler = [...document.querySelectorAll('#nedenChecks input:checked')].map(i => i.value);
+      document.querySelectorAll('#p_nedenler .sq').forEach(sq => sq.textContent = nedenler.includes(sq.dataset.neden) ? '✓' : '');
+      const durus = document.querySelector('input[name="durus"]:checked')?.value || '';
+      document.getElementById('sq_durus_var').textContent = durus === 'VAR' ? '✓' : '';
+      document.getElementById('sq_durus_yok').textContent = durus === 'YOK' ? '✓' : '';
+    }
+
+    function collectCurrentData() {
+      const val = (id) => (document.getElementById(id)?.value || '');
+      return {
+        id: currentId || ('f_' + Date.now()),
+        user_id: currentUser?.id || '',
+        isoDate: new Date().toISOString().slice(0, 10),
+        savedAt: new Date().toLocaleString('tr-TR'),
+        saat_cikis: val('f_saat_cikis'),
+        saat_bildirim: val('f_saat_bildirim'),
+        makine: val('f_makine'),
+        tanim: val('f_tanim'),
+        sorumlu1: val('f_sorumlu1'),
+        nedenler: [...document.querySelectorAll('#nedenChecks input:checked')].map(i => i.value),
+        durus: document.querySelector('input[name="durus"]:checked')?.value || '',
+        giderim_tarih: val('f_giderim_tarih'),
+        sure: val('f_sure'),
+        gideren: val('f_gideren'),
+        parca: val('f_parca'),
+        aciklama: val('f_aciklama'),
+        sorumlu2: val('f_sorumlu2'),
+        sig1: document.getElementById('p_sig1').getAttribute('src') || '',
+        sig2: document.getElementById('p_sig2').getAttribute('src') || ''
+      };
+    }
+
+    async function saveForm() {
+      const records = [...getAll()];
+      const data = collectCurrentData();
+      const i = records.findIndex(r => r.id === data.id);
+      if (i >= 0) records[i] = data; else records.unshift(data);
+      await persistRecords(records);
+      currentId = data.id;
+      updateRecCount();
+
+      const q = readQueue().filter(x => x.id !== data.id);
+      q.push({ op: 'upsert', id: data.id, data });
+      writeQueue(q);
+      setSyncStatus(true);
+      await flushQueue();
+      showToast(readQueue().length ? 'Yerel kaydedildi, internet gelince eşitlenecek.' : 'Kaydedildi ve bulutla eşitlendi.');
+    }
+
+    function newForm() {
+      currentId = null;
+      document.querySelectorAll('.editor input[type="text"], .editor input[type="time"], .editor input[type="datetime-local"], .editor textarea').forEach(el => el.value = '');
+      document.querySelectorAll('#nedenChecks input, input[name="durus"]').forEach(el => el.checked = false);
+      clearSig('sig1', 'p_sig1');
+      clearSig('sig2', 'p_sig2');
+      syncPreview();
+      goPage('form');
+      showToast('Yeni form açıldı.');
+    }
+
+    function buildPaperHTML(r) {
+      const sq = cond => `<span class="sq">${cond ? '✓' : ''}</span>`;
+      const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+      return `
+      <div class="paper">
+        <table class="form-table">
+          <colgroup><col style="width:31%;"><col style="width:43%;"><col style="width:26%;"></colgroup>
+          <tr>
+            <td style="vertical-align:middle;"><div class="header-brand"><img src="logo.png" alt="Logo" /><div class="header-brand-text">GÜZELLER<br>EĞİTİM<br>KURUMLARI</div></div></td>
+            <td class="header-title">ARIZA BİLDİRİM FORMU</td>
+            <td class="doc-meta">Doküman No: İD.FR.09<br>Yayın Tarihi: 12.06.2021<br>Revizyon No:<br>Revizyon Tarihi:<br>Sayfa No: 1</td>
+          </tr>
+        </table>
+        <table class="form-table" style="margin-top:-1px;">
+          <tr><td class="band" colspan="2">*ARIZA BİLDİRİMİ YAPAN BÖLÜM TARAFINDAN DOLDURULACAK</td></tr>
+          <tr><td class="lbl">Arızanın Çıktığı Saat :</td><td class="form-value">${esc(r.saat_cikis)}</td></tr>
+          <tr><td class="lbl">Arızanın Bakıma Bildirildiği Saat :</td><td class="form-value">${esc(r.saat_bildirim)}</td></tr>
+          <tr><td class="lbl">Arızalanan Makine :</td><td class="form-value">${esc(r.makine)}</td></tr>
+          <tr><td class="lbl" style="height:54px;">Arızanın Tanımı :</td><td class="form-value">${esc(r.tanim)}</td></tr>
+          <tr><td class="lbl" style="vertical-align:middle;">Bölüm Sorumlusu (isim&amp;imza)</td><td class="sig-cell"><div class="form-value">${esc(r.sorumlu1)}</div>${r.sig1 ? `<img src="${r.sig1}" alt="">` : ''}</td></tr>
+          <tr><td class="band" colspan="2">*BAKIM ONARIM BÖLÜMÜ TARAFINDAN DOLDURULACAK</td></tr>
+          <tr><td class="band" colspan="2">ARIZA NEDENİ</td></tr>
+          <tr><td colspan="2">
+            <span class="box-check">ELEKTRİK ${sq((r.nedenler||[]).includes('ELEKTRİK'))}</span>
+            <span class="box-check">MEKANİK ${sq((r.nedenler||[]).includes('MEKANİK'))}</span>
+            <span class="box-check">İNSAN ${sq((r.nedenler||[]).includes('İNSAN'))}</span>
+            <span class="box-check">GENEL İŞ ${sq((r.nedenler||[]).includes('GENEL İŞ'))}</span>
+            <span class="box-check">İYİLEŞTİRME ${sq((r.nedenler||[]).includes('İYİLEŞTİRME'))}</span>
+          </td></tr>
+          <tr><td colspan="2">
+            <span class="box-check" style="margin-right:40px;">ARIZADAN DOLAYI DURUŞ</span>
+            <span class="box-check">VAR ${sq(r.durus==='VAR')}</span>
+            <span class="box-check">YOK ${sq(r.durus==='YOK')}</span>
+          </td></tr>
+          <tr><td class="lbl">Arızanın Giderildiği Tarih&amp;Saat :</td><td class="form-value">${esc((r.giderim_tarih||'').replace('T',' '))}</td></tr>
+          <tr><td class="lbl">Arızayı Gideren :</td><td class="form-value">${esc(r.gideren)}</td></tr>
+          <tr><td class="lbl">Toplam Bakım Elemanı Çalışma Süresi :</td><td class="form-value">${esc(r.sure)}</td></tr>
+          <tr><td class="lbl" style="height:58px;">Kullanılan Yedek Parça :</td><td class="form-value">${esc(r.parca)}</td></tr>
+          <tr><td class="lbl" style="height:112px;">AÇIKLAMALAR :</td><td class="form-value">${esc(r.aciklama)}</td></tr>
+          <tr><td class="lbl" style="vertical-align:middle;">Bölüm Sorumlusu (isim&amp;imza)</td><td class="sig-cell"><div class="form-value">${esc(r.sorumlu2)}</div>${r.sig2 ? `<img src="${r.sig2}" alt="">` : ''}</td></tr>
+        </table>
+      </div>`;
+    }
+
+    function filteredRecords() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const d = document.getElementById('dateFilter').value || '';
+      return getAll().filter(r => {
+        const matchQ = !q ||
+          (r.makine || '').toLowerCase().includes(q) ||
+          (r.gideren || '').toLowerCase().includes(q) ||
+          (r.sorumlu1 || '').toLowerCase().includes(q) ||
+          (r.savedAt || '').toLowerCase().includes(q);
+        const rDate = r.isoDate || (r.id && r.id.startsWith('f_') ? new Date(Number(r.id.slice(2))).toISOString().slice(0,10) : '');
+        const matchD = !d || rDate === d;
+        return matchQ && matchD;
+      });
+    }
+
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('dateFilter').value = '';
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const all = filteredRecords();
+      const grid = document.getElementById('recordsGrid');
+      if (!all.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:44px 12px;background:#fff;border-radius:14px;border:1px solid var(--line);">Filtreye uygun kayıt bulunamadı.</div>';
+        updateSelectedUI(all);
+        return;
+      }
+      grid.innerHTML = all.map(r => {
+        const checked = selectedIds.has(r.id);
+        const hasSig = Boolean(r.sig1 || r.sig2);
+        return `
+        <div class="rec-card ${checked ? 'selected' : ''}">
+          <div class="rec-top">
+            <label class="rec-check">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleOne('${r.id}', this.checked)" />
+              <span>${r.makine || 'İsimsiz Form'}</span>
+            </label>
+            <span class="rec-date">${r.savedAt || ''}</span>
+          </div>
+          <div class="tags">
+            ${r.durus === 'VAR' ? '<span class="tag stop-yes">Duruş Var</span>' : r.durus === 'YOK' ? '<span class="tag stop-no">Duruş Yok</span>' : '<span class="tag">Duruş Belirsiz</span>'}
+            ${hasSig ? '<span class="tag sig-ok">İmzalı</span>' : '<span class="tag">İmzasız</span>'}
+            ${(r.nedenler || []).slice(0, 2).map(n => `<span class="tag">${n}</span>`).join('')}
+          </div>
+          <div class="rec-body" onclick="openZoom('${r.id}')">
+            <div><b>Arıza:</b> ${r.tanim || '-'}</div>
+            <div><b>Gideren:</b> ${r.gideren || '-'}</div>
+          </div>
+          <div class="rec-actions">
+            <button class="btn-outline" onclick="openZoom('${r.id}')">Önizle</button>
+            <button class="btn-print" onclick="printSingle('${r.id}')">Yazdır</button>
+            <button class="btn-danger" onclick="deleteOne('${r.id}')">Sil</button>
+          </div>
+        </div>`;
+      }).join('');
+      updateSelectedUI(all);
+    }
+
+    function updateSelectedUI(visibleList) {
+      document.getElementById('selectedCount').textContent = selectedIds.size;
+      document.getElementById('kpiSelected').textContent = selectedIds.size;
+      const allVisibleSelected = visibleList.length > 0 && visibleList.every(r => selectedIds.has(r.id));
+      document.getElementById('selectAllBtn').textContent = allVisibleSelected ? 'Seçimi Kaldır' : 'Tümünü Seç';
+    }
+
+    function toggleOne(id, isChecked) {
+      if (isChecked) selectedIds.add(id); else selectedIds.delete(id);
+      renderRecords();
+    }
+
+    function toggleSelectAll() {
+      const visible = filteredRecords();
+      const allSelected = visible.length > 0 && visible.every(r => selectedIds.has(r.id));
+      visible.forEach(r => allSelected ? selectedIds.delete(r.id) : selectedIds.add(r.id));
+      renderRecords();
+    }
+
+    function openZoom(id) {
+      const r = getAll().find(x => x.id === id);
+      if (!r) return;
+      zoomedId = id;
+      document.getElementById('modalTitle').textContent = `${r.makine || 'Form'} · ${r.savedAt || ''}`;
+      document.getElementById('zoomPaperContainer').innerHTML = buildPaperHTML(r);
+      document.getElementById('zoomModal').classList.remove('hidden');
+    }
+
+    function closeModal() { document.getElementById('zoomModal').classList.add('hidden'); }
+
+    function printList(records) {
+      if (!records.length) return showToast('Yazdırılacak kayıt seçin.');
+      document.getElementById('bulkPrintArea').innerHTML = records.map(r => `<div class="print-page">${buildPaperHTML(r)}</div>`).join('');
+      window.print();
+    }
+
+    function printCurrent() { printList([collectCurrentData()]); }
+    function printSingle(id) { const r = getAll().find(x => x.id === id); if (r) printList([r]); }
+    function printZoomed() { if (zoomedId) printSingle(zoomedId); }
+    function printSelected() { printList(getAll().filter(r => selectedIds.has(r.id))); }
+
+    async function queueDeletes(ids) {
+      const q = readQueue();
+      ids.forEach(id => {
+        if (!q.some(item => item.op === 'delete' && item.id === id)) q.push({ op: 'delete', id });
+      });
+      writeQueue(q);
+      setSyncStatus(true);
+      await flushQueue();
+    }
+
+    async function deleteOne(id) {
+      await persistRecords(getAll().filter(r => r.id !== id));
+      selectedIds.delete(id);
+      await queueDeletes([id]);
+      updateRecCount();
+      renderRecords();
+      showToast('Kayıt silindi.');
+    }
+
+    async function deleteSelected() {
+      if (!selectedIds.size) return showToast('Önce kayıt seçin.');
+      const ids = [...selectedIds];
+      await persistRecords(getAll().filter(r => !selectedIds.has(r.id)));
+      selectedIds.clear();
+      await queueDeletes(ids);
+      updateRecCount();
+      renderRecords();
+      showToast('Seçili kayıtlar silindi.');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(getAll(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ariza_formlari_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON yedek indirildi.');
+    }
+
+    function importBackupJSON(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const incoming = JSON.parse(reader.result);
+          if (!Array.isArray(incoming)) return showToast('Geçersiz yedek dosyası.');
+          const map = new Map(getAll().map(r => [r.id, r]));
+          const toSync = [];
+          incoming.forEach(r => {
+            if (r && r.id) {
+              const item = { ...r, user_id: currentUser?.id || r.user_id || '' };
+              map.set(r.id, item);
+              toSync.push(item);
+            }
+          });
+          const merged = [...map.values()].sort((a, b) => (b.id || '').localeCompare(a.id || ''));
+          await persistRecords(merged);
+          const q = readQueue();
+          toSync.forEach(data => q.push({ op: 'upsert', id: data.id, data }));
+          writeQueue(q);
+          await flushQueue();
+          updateRecCount();
+          renderRecords();
+          showToast(`${incoming.length} kayıt içe aktarıldı.`);
+        } catch { showToast('Dosya okunamadı.'); }
+      };
+      reader.readAsText(file);
+    }
+
+    setupSignature('sig1', 'p_sig1');
+    setupSignature('sig2', 'p_sig2');
+    window.addEventListener('online', () => { flushQueue().then(() => syncFromCloud(true)); });
+
+    (async () => {
+      const remember = localStorage.getItem(REMEMBER_KEY) !== '0';
+      document.getElementById('authRemember').checked = remember;
+      initSupabase(remember);
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) await onLoggedIn(data.session.user);
+    })();
+  </script>
+</body>
+</html>
