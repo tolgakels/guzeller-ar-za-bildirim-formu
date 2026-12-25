@@ -839,7 +839,11 @@
     }
 
     async function signOutUser() {
-      if (sb) await sb.auth.signOut();
+      try {
+        if (sb) await sb.auth.signOut({ scope: 'local' });
+      } catch (err) {
+        console.warn('signOut fallback:', err);
+      }
       try { localStorage.removeItem('guzeller_auth_token'); } catch {}
       try { sessionStorage.removeItem('guzeller_auth_token'); } catch {}
       currentUser = null;
@@ -1212,7 +1216,7 @@
       clearSig('sig2', 'p_sig2');
       syncPreview();
       goPage('form');
-      showToast('Yeni form açıldı.');
+      showToast('Yeni form açıldı: ' + currentId.slice(-4));
     }
 
     function buildPaperHTML(r) {
@@ -1444,12 +1448,15 @@
       let { data } = await client.auth.getSession();
 
       if (!data?.session?.user) {
-        const fallbackClient = initSupabase(!remember);
-        const fallback = await fallbackClient.auth.getSession();
-        if (fallback?.data?.session?.user) {
-          data = fallback;
-        } else {
-          initSupabase(remember);
+        const otherStorage = getStorageByRemember(!remember);
+        const rawOther = otherStorage.getItem('guzeller_auth_token');
+        if (rawOther) {
+          document.getElementById('authRemember').checked = !remember;
+          localStorage.setItem(REMEMBER_KEY, !remember ? '1' : '0');
+          sb = null;
+          authStorageMode = null;
+          const otherClient = initSupabase(!remember);
+          data = (await otherClient.auth.getSession()).data;
         }
       }
 
