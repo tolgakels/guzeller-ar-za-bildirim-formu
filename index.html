@@ -466,7 +466,7 @@
         <img src="logo.png" alt="Güzeller Eğitim Kurumları Logo" />
         <div>
           <h1>Güzeller Eğitim Kurumları</h1>
-          
+          <p>Yetkili personel girişi</p>
         </div>
       </div>
       <label class="field">
@@ -760,6 +760,7 @@
     const STORE_NAME = 'formlar';
 
     let sb = null;
+    let authStorageMode = null;
     let currentUser = null;
     let recordsCache = [];
     let currentId = null;
@@ -800,10 +801,20 @@
     }
 
     function initSupabase(remember) {
+      const mode = remember ? 'local' : 'session';
       const storage = getStorageByRemember(remember);
+      if (sb && authStorageMode === mode) return sb;
+
+      authStorageMode = mode;
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        auth: { storage, persistSession: true, autoRefreshToken: true }
+        auth: {
+          storage,
+          storageKey: 'guzeller_auth_token',
+          persistSession: true,
+          autoRefreshToken: true
+        }
       });
+      return sb;
     }
 
     async function signInUser() {
@@ -812,15 +823,23 @@
       const remember = document.getElementById('authRemember').checked;
       const msg = document.getElementById('authMsg');
       msg.textContent = '';
+
       localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0');
-      initSupabase(remember);
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      const client = initSupabase(remember);
+
+      // Diğer depoda kalmış eski oturum anahtarlarını temizle
+      const otherStorage = getStorageByRemember(!remember);
+      try { otherStorage.removeItem('guzeller_auth_token'); } catch {}
+
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
       if (error) { msg.textContent = error.message; return; }
       await onLoggedIn(data.user);
     }
 
     async function signOutUser() {
       if (sb) await sb.auth.signOut();
+      try { localStorage.removeItem('guzeller_auth_token'); } catch {}
+      try { sessionStorage.removeItem('guzeller_auth_token'); } catch {}
       currentUser = null;
       recordsCache = [];
       selectedIds.clear();
@@ -1395,10 +1414,23 @@
     window.addEventListener('online', () => { flushQueue().then(() => syncFromCloud(true)); });
 
     (async () => {
-      const remember = localStorage.getItem(REMEMBER_KEY) !== '0';
+      const savedRemember = localStorage.getItem(REMEMBER_KEY);
+      const remember = savedRemember === null ? true : savedRemember === '1';
       document.getElementById('authRemember').checked = remember;
-      initSupabase(remember);
-      const { data } = await sb.auth.getSession();
+
+      const client = initSupabase(remember);
+      let { data } = await client.auth.getSession();
+
+      if (!data?.session?.user) {
+        const fallbackClient = initSupabase(!remember);
+        const fallback = await fallbackClient.auth.getSession();
+        if (fallback?.data?.session?.user) {
+          data = fallback;
+        } else {
+          initSupabase(remember);
+        }
+      }
+
       if (data?.session?.user) await onLoggedIn(data.session.user);
     })();
   </script>
