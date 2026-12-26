@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b132b" />
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
-  <title>Güzeller Eğitim Kurumları - Arıza Bildirim Formu</title>
+  <title>Özel Adem Ceylan Final Teknik Koleji - Arıza Bildirim Formu</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -59,22 +59,22 @@
     .auth-screen {
       min-height: 100vh;
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: 1.08fr 0.92fr;
       background: #f8fafc;
     }
 
     .auth-showcase {
       position: relative;
       overflow: hidden;
-      padding: 52px 56px;
+      padding: 48px 52px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       color: #fff;
       background:
-        radial-gradient(circle at 18% 20%, rgba(15, 118, 110, 0.28), transparent 42%),
-        radial-gradient(circle at 85% 80%, rgba(30, 58, 95, 0.55), transparent 46%),
-        linear-gradient(155deg, #070d1f 0%, #0b132b 52%, #14213d 100%);
+        radial-gradient(circle at 20% 25%, rgba(15, 118, 110, 0.25), transparent 44%),
+        radial-gradient(circle at 82% 78%, rgba(30, 58, 95, 0.55), transparent 48%),
+        linear-gradient(155deg, #070d1f 0%, #0b132b 55%, #14213d 100%);
     }
 
     .auth-showcase::before {
@@ -82,9 +82,9 @@
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-      background-size: 38px 38px;
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
       pointer-events: none;
     }
 
@@ -102,8 +102,8 @@
     }
 
     .auth-brand-row .logo-box {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       border-radius: 14px;
       background: #fff;
       padding: 5px;
@@ -120,7 +120,7 @@
 
     .auth-brand-row strong {
       display: block;
-      font-size: 16.5px;
+      font-size: 16px;
       letter-spacing: -0.01em;
     }
 
@@ -128,92 +128,41 @@
       display: block;
       font-size: 12px;
       color: #94a3b8;
-      font-weight: 500;
     }
 
-    .auth-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-bottom: 20px;
-      backdrop-filter: blur(8px);
-    }
-
-    .auth-badge i {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #34d399;
-      display: inline-block;
-    }
-
-    .auth-showcase-mid h2 {
-      margin: 0 0 14px;
-      font-size: 36px;
-      line-height: 1.16;
-      letter-spacing: -0.025em;
+    .auth-showcase-mid {
       max-width: 520px;
     }
 
-    .auth-showcase-mid p {
-      margin: 0 0 28px;
-      font-size: 15px;
-      line-height: 1.6;
-      color: #cbd5e1;
-      max-width: 470px;
-    }
-
-    .auth-features {
-      display: grid;
-      gap: 12px;
-      max-width: 470px;
-    }
-
-    .auth-feat {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      padding: 12px 14px;
-      border-radius: 12px;
-    }
-
-    .auth-feat-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: rgba(15, 118, 110, 0.24);
-      color: #5eead4;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .auth-feat b {
-      display: block;
-      font-size: 13px;
-      color: #f8fafc;
-    }
-
-    .auth-feat small {
-      display: block;
+    .auth-kicker {
+      display: inline-block;
       font-size: 11.5px;
-      color: #94a3b8;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #5eead4;
+      margin-bottom: 14px;
+    }
+
+    .auth-school-title {
+      margin: 0;
+      font-size: clamp(30px, 3.6vw, 44px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    .auth-divider {
+      width: 68px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #5eead4, rgba(255, 255, 255, 0.18));
+      margin-top: 22px;
     }
 
     .auth-showcase-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
+      font-size: 12px;
       color: #94a3b8;
       border-top: 1px solid rgba(255, 255, 255, 0.1);
       padding-top: 16px;
@@ -279,16 +228,17 @@
 
     .input-wrap .input-icon {
       position: absolute;
-      left: 13px;
-      color: #94a3b8;
+      left: 14px;
+      color: #64748b;
       display: grid;
       place-items: center;
       pointer-events: none;
+      z-index: 2;
     }
 
     .input-wrap input {
-      padding-left: 40px;
-      padding-right: 42px;
+      padding-left: 44px !important;
+      padding-right: 44px !important;
       background: #f8fafc;
       border-color: #dbe2ea;
       height: 46px;
@@ -309,6 +259,7 @@
       padding: 6px;
       border-radius: 8px;
       border: none;
+      z-index: 2;
     }
 
     .pw-toggle:hover {
@@ -770,52 +721,21 @@
     <aside class="auth-showcase">
       <div class="auth-showcase-top">
         <div class="auth-brand-row">
-          <div class="logo-box"><img src="logo.png" alt="Güzeller Eğitim Kurumları Logo" /></div>
+          <div class="logo-box"><img src="logo.png" alt="Logo" /></div>
           <div>
             <strong>Güzeller Eğitim Kurumları</strong>
-            <span>Kurumsal Teknik Takip Portalı</span>
+            <span>Arıza Bildirim Portalı</span>
           </div>
         </div>
       </div>
 
       <div class="auth-showcase-mid">
-        <div class="auth-badge"><i></i> Güvenli Personel Oturumu</div>
-        <h2>Arıza bildirim ve bakım süreçleri tek merkezde.</h2>
-        <p>İD.FR.09 standardına uygun dijital form oluşturma, ıslak imza alma, bulut yedekleme ve anında A4 baskı yönetimi.</p>
-
-        <div class="auth-features">
-          <div class="auth-feat">
-            <div class="auth-feat-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            </div>
-            <div>
-              <b>Standart A4 Çıktı &amp; Arşiv</b>
-              <small>Tüm formlar Doküman No İD.FR.09 şablonuyla otomatik hazırlanır.</small>
-            </div>
-          </div>
-          <div class="auth-feat">
-            <div class="auth-feat-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </div>
-            <div>
-              <b>Çevrimdışı Çalışma &amp; Senkron</b>
-              <small>İnternet kesilse bile kayıtlar cihazda tutulur, bağlantı gelince eşitlenir.</small>
-            </div>
-          </div>
-          <div class="auth-feat">
-            <div class="auth-feat-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
-            </div>
-            <div>
-              <b>Hızlı Ardışık Kayıt</b>
-              <small>Kaydettiğiniz anda form temizlenir ve yeni kayda otomatik geçer.</small>
-            </div>
-          </div>
-        </div>
+        <div class="auth-kicker">Kurumsal Portal</div>
+        <h2 class="auth-school-title">Özel Adem Ceylan Final Teknik Koleji</h2>
+        <div class="auth-divider"></div>
       </div>
 
       <div class="auth-showcase-bottom">
-        <span>Doküman Kodu: İD.FR.09</span>
         <span>&copy; Güzeller Eğitim Kurumları</span>
       </div>
     </aside>
@@ -824,12 +744,12 @@
       <form class="auth-card" onsubmit="event.preventDefault(); signInUser();">
         <div class="auth-mobile-brand">
           <img src="logo.png" alt="Logo" />
-          <strong style="color:var(--navy); font-size:15px;">Güzeller Eğitim Kurumları</strong>
+          <strong style="color:var(--navy); font-size:15px;">Özel Adem Ceylan Final Teknik Koleji</strong>
         </div>
 
         <div class="auth-head">
-          <h1>Tekrar Hoş Geldiniz</h1>
-          <p>Devam etmek için kurumsal hesabınızla giriş yapın.</p>
+          <h1>Giriş Yap</h1>
+          <p>Yetkili personel hesabınızla devam edin.</p>
         </div>
 
         <label class="field">
@@ -876,9 +796,9 @@
   <div id="appShell" class="hidden">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-logo"><img src="logo.png" alt="Güzeller Eğitim Kurumları Logo" /></div>
+        <div class="brand-logo"><img src="logo.png" alt="Logo" /></div>
         <div class="brand-text">
-          <strong>Güzeller Eğitim Kurumları</strong>
+          <strong>Özel Adem Ceylan Final Teknik Koleji</strong>
           <div class="brand-sub">
             <span id="userEmailLabel">Hesap</span>
             <span class="offline-pill"><span class="offline-dot" id="syncDot"></span><span id="syncText">Senkron</span></span>
