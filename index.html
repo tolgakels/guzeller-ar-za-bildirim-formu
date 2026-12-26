@@ -1686,11 +1686,38 @@
 
     function closeModal() { document.getElementById('zoomModal').classList.add('hidden'); }
 
-    function printList(records) {
-      if (!records.length) return showToast('Yazdırılacak kayıt seçin.');
-      document.getElementById('bulkPrintArea').innerHTML = records.map(r => `<div class="print-page">${buildPaperHTML(r)}</div>`).join('');
-      window.print();
+   async function waitForPrintImages(container) {
+  const imgs = [...container.querySelectorAll('img')];
+  await Promise.all(imgs.map(img => {
+    if (img.complete && img.naturalWidth > 0) {
+      return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
     }
+    return new Promise(resolve => {
+      const done = () => resolve();
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+      setTimeout(done, 1200);
+    });
+  }));
+}
+
+async function printList(records) {
+  if (!records.length) return showToast('Yazdırılacak kayıt seçin.');
+  const area = document.getElementById('bulkPrintArea');
+  area.innerHTML = records.map(r => `<div class="print-page">${buildPaperHTML(r)}</div>`).join('');
+
+  await waitForPrintImages(area);
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  const cleanup = () => {
+    area.innerHTML = '';
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+
+  window.print();
+  setTimeout(cleanup, 1500);
+}
 
     function printCurrent() { printList([collectCurrentData()]); }
     function printSingle(id) { const r = getAll().find(x => x.id === id); if (r) printList([r]); }
