@@ -97,13 +97,14 @@
 
     .auth-brand-row {
       display: inline-flex;
-      align-items: center;
-      gap: 16px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
     }
 
     .auth-brand-row .logo-box {
-      width: 72px;
-      height: 72px;
+      width: 96px;
+      height: 96px;
       padding: 0;
       margin: 0;
       background: transparent;
@@ -125,15 +126,24 @@
       filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.35));
     }
 
+    .auth-brand-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
     .auth-brand-row strong {
       display: block;
-      font-size: 16px;
-      letter-spacing: -0.01em;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: #ffffff;
     }
 
     .auth-brand-row span {
       display: block;
-      font-size: 12px;
+      font-size: 13px;
       color: #94a3b8;
     }
 
@@ -735,7 +745,7 @@
       <div class="auth-showcase-top">
         <div class="auth-brand-row">
           <div class="logo-box"><img src="logo.png?v=2" alt="Logo" /></div>
-          <div>
+          <div class="auth-brand-meta">
             <strong>Güzeller Eğitim Kurumları</strong>
             <span>Arıza Bildirim Portalı</span>
           </div>
