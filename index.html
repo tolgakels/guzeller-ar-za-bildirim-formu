@@ -466,15 +466,27 @@
     }
 
     .brand-text { min-width: 0; }
-    .brand-text strong {
-      display: block;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+   .brand-text strong {
+  display: block;
+  font-family: var(--ui-font);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .topbar .brand-text strong {
+    font-size: 13px;
+    white-space: normal;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+  }
+}
 
     .brand-sub {
       display: flex;
