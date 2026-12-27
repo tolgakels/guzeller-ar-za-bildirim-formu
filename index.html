@@ -408,15 +408,15 @@
 
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
-    .topbar .brand-logo {
-      width: 48px;
-      height: 48px;
-      padding: 0;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-      overflow: visible;
+   .topbar .brand-logo {
+      width: 46px;
+      height: 46px;
+      padding: 4px;
+      background: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 11px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -427,9 +427,9 @@
       height: 100%;
       object-fit: contain;
       border-radius: 0;
-      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.35));
+      filter: none;
+      mix-blend-mode: normal;
     }
-
     .brand-text { min-width: 0; }
     .brand-text strong {
       display: block;
