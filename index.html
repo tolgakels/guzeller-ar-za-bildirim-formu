@@ -162,12 +162,12 @@
 
     .auth-kicker {
       display: inline-block;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: #5eead4;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .auth-school-title {
@@ -206,9 +206,30 @@
       max-width: 420px;
       background: #fff;
       border-radius: 20px;
-      padding: 34px 30px;
+      padding: 32px 30px;
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
       border: 1px solid #e2e8f0;
+    }
+
+    .auth-card-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 76px;
+      margin-bottom: 18px;
+      padding: 6px 8px 16px;
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    .auth-card-logo img {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      max-height: 68px;
+      object-fit: contain;
+      filter: none;
+      mix-blend-mode: normal;
     }
 
     .auth-mobile-brand {
@@ -217,15 +238,15 @@
       align-items: center;
       text-align: center;
       gap: 8px;
-      margin-bottom: 20px;
-      padding-bottom: 18px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
       border-bottom: 1px solid #eef2f7;
       isolation: isolate;
     }
 
     .auth-mobile-brand img {
-      width: 92px;
-      height: 92px;
+      width: 84px;
+      height: 84px;
       object-fit: contain;
       border-radius: 0;
       background: transparent !important;
@@ -235,17 +256,9 @@
       mix-blend-mode: multiply;
     }
 
-    .auth-mobile-kicker {
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--emerald);
-    }
-
     .auth-mobile-brand strong {
       color: var(--navy);
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       line-height: 1.24;
       letter-spacing: -0.015em;
@@ -381,6 +394,14 @@
         align-content: center;
       }
       .auth-mobile-brand { display: flex; }
+      .auth-card-logo {
+        min-height: 60px;
+        margin-bottom: 14px;
+        padding: 2px 4px 12px;
+      }
+      .auth-card-logo img {
+        max-height: 54px;
+      }
       .auth-card {
         padding: 24px 20px 22px;
         border-radius: 24px;
@@ -408,7 +429,7 @@
 
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
-   .topbar .brand-logo {
+    .topbar .brand-logo {
       width: 46px;
       height: 46px;
       padding: 4px;
@@ -430,6 +451,7 @@
       filter: none;
       mix-blend-mode: normal;
     }
+
     .brand-text { min-width: 0; }
     .brand-text strong {
       display: block;
@@ -829,13 +851,13 @@
           <div class="logo-box"><img src="logo.png?v=3" alt="Logo" /></div>
           <div class="auth-brand-meta">
             <strong>Güzeller Eğitim Kurumları</strong>
-            <span>Arıza Bildirim Portalı</span>
+           
           </div>
         </div>
       </div>
 
       <div class="auth-showcase-mid">
-        <div class="auth-kicker">Kurumsal Portal</div>
+        <div class="auth-kicker">Arıza Bildirim Portalı</div>
         <h2 class="auth-school-title">Özel Adem Ceylan Final Teknik Koleji</h2>
         <div class="auth-divider"></div>
       </div>
@@ -849,9 +871,12 @@
       <form class="auth-card" onsubmit="event.preventDefault(); signInUser();">
         <div class="auth-mobile-brand">
           <img src="logo.png?v=3" alt="Logo" />
-          <div class="auth-mobile-kicker">Kurumsal Portal</div>
           <strong>Özel Adem Ceylan Final Teknik Koleji</strong>
           <span>Güzeller Eğitim Kurumları</span>
+        </div>
+
+        <div class="auth-card-logo">
+          <img src="logoo.png?v=3" alt="Özel Adem Ceylan Final Teknik Koleji" />
         </div>
 
         <div class="auth-head">
