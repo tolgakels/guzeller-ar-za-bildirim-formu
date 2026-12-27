@@ -455,13 +455,44 @@
     background: linear-gradient(90deg, #0f766e, #1e3a5f);
   }
 
-  .auth-mobile-brand span {
-    font-size: 10.5px;
+ @media (max-width: 920px) {
+  .auth-mobile-brand img {
+    width: 84px;
+    height: 84px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    mix-blend-mode: multiply !important;
+  }
+
+  .auth-mobile-brand strong {
+    font-family: var(--ui-font);
+    font-size: 16px;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--navy);
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  .auth-mobile-brand strong::after {
+    display: none;
+  }
+
+  .auth-mobile-brand span {
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #475569;
   }
+}
 }
     }
 
