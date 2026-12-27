@@ -99,12 +99,12 @@
       display: inline-flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 12px;
+      gap: 14px;
     }
 
     .auth-brand-row .logo-box {
-      width: 96px;
-      height: 96px;
+      width: 132px;
+      height: 132px;
       padding: 0;
       margin: 0;
       background: transparent;
@@ -134,7 +134,7 @@
 
     .auth-brand-row strong {
       display: block;
-      font-size: 19px;
+      font-size: 22px;
       font-weight: 800;
       line-height: 1.2;
       letter-spacing: -0.015em;
@@ -143,7 +143,7 @@
 
     .auth-brand-row span {
       display: block;
-      font-size: 13px;
+      font-size: 14px;
       color: #94a3b8;
     }
 
@@ -202,18 +202,34 @@
 
     .auth-mobile-brand {
       display: none;
+      flex-direction: column;
       align-items: center;
+      text-align: center;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 22px;
     }
 
     .auth-mobile-brand img {
-      width: 42px;
-      height: 42px;
+      width: 88px;
+      height: 88px;
       object-fit: contain;
       border-radius: 0;
       background: transparent;
-      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.25));
+      filter: drop-shadow(0 6px 14px rgba(11, 19, 43, 0.22));
+    }
+
+    .auth-mobile-brand strong {
+      color: var(--navy);
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+
+    .auth-mobile-brand span {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .auth-head { margin-bottom: 24px; }
@@ -319,12 +335,18 @@
     @media (max-width: 920px) {
       .auth-screen {
         grid-template-columns: 1fr;
-        background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
+        background:
+          radial-gradient(circle at 50% 10%, rgba(15, 118, 110, 0.24), transparent 45%),
+          linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
       }
       .auth-showcase { display: none; }
-      .auth-panel { background: transparent; padding: 20px; }
+      .auth-panel { background: transparent; padding: 24px 16px; align-content: center; }
       .auth-mobile-brand { display: flex; }
-      .auth-card { padding: 28px 22px; }
+      .auth-card {
+        padding: 26px 20px;
+        border-radius: 22px;
+        box-shadow: 0 24px 54px rgba(2, 6, 23, 0.34);
+      }
     }
 
     /* Kurumsal Üst Bar */
@@ -506,10 +528,30 @@
     }
 
     @media (max-width: 1100px) {
-      .container { grid-template-columns: 1fr; }
+      .container { grid-template-columns: 1fr; margin: 14px auto 24px; padding: 0 12px 24px; }
       .mobile-tabs { display: block; }
       .pane-hidden { display: none !important; }
       .topbar .actions .desktop-only { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+        gap: 8px;
+      }
+      .topbar .brand { width: 100%; gap: 10px; }
+      .topbar .brand-logo { width: 42px; height: 42px; }
+      .topbar .brand-text strong { font-size: 13.5px; white-space: normal; line-height: 1.25; }
+      .topbar .brand-sub { font-size: 11px; gap: 6px; }
+      .topbar .nav-pills { flex: 1; justify-content: center; }
+      .topbar .nav-pills button { flex: 1; padding: 7px 10px; font-size: 12.5px; }
+      .topbar .actions { margin-left: auto; }
+      .topbar .actions .btn-ghost { padding: 7px 11px; font-size: 12.5px; }
+      .editor { padding: 15px; border-radius: 16px; }
+      .paper-shell { padding: 10px; }
+      .records-page { margin: 14px auto; padding: 0 12px 32px; }
+      .records-bar input[type="text"],
+      .records-bar input[type="date"] { width: 100%; }
     }
 
     .editor {
@@ -767,7 +809,8 @@
       <form class="auth-card" onsubmit="event.preventDefault(); signInUser();">
         <div class="auth-mobile-brand">
           <img src="logo.png?v=2" alt="Logo" />
-          <strong style="color:var(--navy); font-size:15px;">Özel Adem Ceylan Final Teknik Koleji</strong>
+          <strong>Özel Adem Ceylan Final Teknik Koleji</strong>
+          <span>Güzeller Eğitim Kurumları</span>
         </div>
 
         <div class="auth-head">
