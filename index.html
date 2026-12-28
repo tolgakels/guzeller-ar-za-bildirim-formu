@@ -405,10 +405,8 @@
         box-shadow: 0 24px 60px rgba(2, 6, 23, 0.42);
       }
 
-      /* Ortadaki ikinci logoyu mobilde gizle */
       .auth-card > .auth-card-logo { display: none; }
 
-      /* Mobilde üstteki logo sola, kart logosu hemen yanına sağa */
       .auth-mobile-brand {
         display: grid;
         grid-template-columns: 56px minmax(0, 1fr);
@@ -435,7 +433,7 @@
         border: none !important;
         box-shadow: none !important;
         filter: none !important;
-        mix-blend-mode: multiply;
+        mix-blend-mode: normal;
         justify-self: start;
       }
       .auth-mobile-brand .auth-card-logo {
@@ -506,32 +504,33 @@
 
     .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
 
- .topbar .brand-logo {
-  width: 56px;
-  height: 56px;
-  padding: 0;
-  margin: 0;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  overflow: visible;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
+    .topbar .brand-logo {
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      margin: 0;
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      overflow: visible;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
 
-.topbar .brand-logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  filter: none !important;
-  mix-blend-mode: normal !important;
-}
+    .topbar .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      filter: none !important;
+      mix-blend-mode: normal !important;
+    }
+
     .brand-text { min-width: 0; }
     .brand-text strong {
       display: block;
@@ -736,6 +735,36 @@
 
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
     .field span { font-size: 12px; font-weight: 600; color: #334155; }
+
+    .time-split {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      padding: 0 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+    }
+   .time-split input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 11px 2px !important;
+  text-align: center;
+  font-size: 16px;
+  background: transparent !important;
+}
+    .time-split span {
+      font-weight: 700;
+      color: #475569;
+      user-select: none;
+    }
+    .time-split:focus-within {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(11, 19, 43, 0.1);
+    }
 
     input[type="text"],
     input[type="email"],
@@ -1063,15 +1092,26 @@
         </div>
 
         <div class="grid-2">
-          <label class="field">
-            <span>Arızanın Çıktığı Saat</span>
-            <input type="time" id="f_saat_cikis" oninput="syncPreview()" />
-          </label>
-          <label class="field">
-            <span>Bakıma Bildirildiği Saat</span>
-            <input type="time" id="f_saat_bildirim" oninput="syncPreview()" />
-          </label>
-        </div>
+  <div class="field">
+    <span>Arızanın Çıktığı Saat</span>
+    <div class="time-split" data-target="f_saat_cikis">
+      <input type="text" class="hh" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Saat" autocomplete="off" />
+      <span>:</span>
+      <input type="text" class="mm" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Dakika" autocomplete="off" />
+    </div>
+    <input type="hidden" id="f_saat_cikis" />
+  </div>
+
+  <div class="field">
+    <span>Bakıma Bildirildiği Saat</span>
+    <div class="time-split" data-target="f_saat_bildirim">
+      <input type="text" class="hh" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Saat" autocomplete="off" />
+      <span>:</span>
+      <input type="text" class="mm" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Dakika" autocomplete="off" />
+    </div>
+    <input type="hidden" id="f_saat_bildirim" />
+  </div>
+</div>
 
         <label class="field">
           <span>Arızalanan Makine</span>
@@ -1685,6 +1725,57 @@
       if (sigHandlers[canvasId]) sigHandlers[canvasId].clear();
     }
 
+    function setupTimeSplits() {
+      document.querySelectorAll('.time-split').forEach((wrap) => {
+        const targetId = wrap.dataset.target;
+        const hidden = document.getElementById(targetId);
+        const hh = wrap.querySelector('.hh');
+        const mm = wrap.querySelector('.mm');
+
+        const syncHidden = () => {
+          const h = hh.value.replace(/\D/g, '').slice(0, 2);
+          const m = mm.value.replace(/\D/g, '').slice(0, 2);
+          hidden.value = (h || m) ? `${h.padStart(2, '0')}:${m.padStart(2, '0')}` : '';
+          syncPreview();
+        };
+
+        hh.addEventListener('input', () => {
+          hh.value = hh.value.replace(/\D/g, '').slice(0, 2);
+          if (Number(hh.value) > 23) hh.value = '23';
+          syncHidden();
+          if (hh.value.length === 2) {
+            mm.focus();
+            mm.select();
+          }
+        });
+
+        mm.addEventListener('input', () => {
+          mm.value = mm.value.replace(/\D/g, '').slice(0, 2);
+          if (Number(mm.value) > 59) mm.value = '59';
+          syncHidden();
+        });
+
+        mm.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && mm.value.length === 0) {
+            e.preventDefault();
+            hh.focus();
+            const len = hh.value.length;
+            hh.setSelectionRange(len, len);
+          }
+        });
+
+        hh.addEventListener('blur', () => {
+          if (hh.value.length === 1) hh.value = hh.value.padStart(2, '0');
+          syncHidden();
+        });
+
+        mm.addEventListener('blur', () => {
+          if (mm.value.length === 1) mm.value = mm.value.padStart(2, '0');
+          syncHidden();
+        });
+      });
+    }
+
     function syncPreview() {
       const pairs = [
         ['f_saat_cikis', 'p_saat_cikis'], ['f_saat_bildirim', 'p_saat_bildirim'],
@@ -1713,7 +1804,7 @@
 
     function resetEditorForNextRecord() {
       currentId = makeFormId();
-      document.querySelectorAll('.editor input[type="text"], .editor input[type="time"], .editor input[type="datetime-local"], .editor textarea').forEach(el => el.value = '');
+      document.querySelectorAll('.editor input[type="text"], .editor input[type="hidden"], .editor input[type="time"], .editor input[type="datetime-local"], .editor textarea').forEach(el => el.value = '');
       document.querySelectorAll('#nedenChecks input, input[name="durus"]').forEach(el => el.checked = false);
       clearSig('sig1', 'p_sig1');
       clearSig('sig2', 'p_sig2');
@@ -2025,6 +2116,7 @@
 
     setupSignature('sig1', 'p_sig1');
     setupSignature('sig2', 'p_sig2');
+    setupTimeSplits();
     window.addEventListener('online', () => { flushQueue().then(() => syncFromCloud(true)); });
 
     (async () => {
