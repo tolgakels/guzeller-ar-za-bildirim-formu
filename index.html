@@ -7,6 +7,9 @@
   <link rel="icon" type="image/png" href="logo.png?v=3" />
   <link rel="apple-touch-icon" href="logo.png?v=3" />
   <title>Özel Adem Ceylan Final Teknik Koleji - Arıza Bildirim Formu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -29,6 +32,7 @@
       --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
       --shadow-lg: 0 18px 40px rgba(11, 19, 43, 0.14);
       --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --serif-font: "Cormorant Garamond", Georgia, "Times New Roman", serif;
       --print-font: "Segoe UI", Arial, Helvetica, sans-serif;
     }
 
@@ -147,46 +151,62 @@
 
     .auth-brand-row strong {
       display: block;
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1.2;
-      letter-spacing: -0.015em;
+      font-family: var(--serif-font);
+      font-size: 27px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
       color: #ffffff;
     }
 
-    .auth-brand-row span { display: block; font-size: 14px; color: #94a3b8; }
+    .auth-brand-row span {
+      display: block;
+      font-family: var(--serif-font);
+      font-size: 18px;
+      font-weight: 500;
+      color: #cbd5e1;
+      letter-spacing: 0.02em;
+    }
 
-    .auth-showcase-mid { max-width: 520px; }
+    .auth-showcase-mid { max-width: 540px; }
 
     .auth-kicker {
       display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
+      font-family: var(--serif-font);
+      font-size: 15px;
+      font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: #5eead4;
       margin-bottom: 12px;
+      padding: 0;
+      border: none;
+      background: none;
     }
+
+    .auth-kicker::before { display: none; }
 
     .auth-school-title {
       margin: 0;
-      font-size: clamp(30px, 3.6vw, 44px);
-      font-weight: 800;
-      line-height: 1.12;
-      letter-spacing: -0.03em;
+      font-family: var(--serif-font);
+      font-size: clamp(38px, 4.4vw, 56px);
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: 0.005em;
       color: #ffffff;
     }
 
     .auth-divider {
-      width: 68px;
-      height: 3px;
+      width: 78px;
+      height: 2px;
       border-radius: 999px;
       background: linear-gradient(90deg, #5eead4, rgba(255, 255, 255, 0.18));
-      margin-top: 22px;
+      margin-top: 24px;
     }
 
     .auth-showcase-bottom {
-      font-size: 12px;
+      font-family: var(--serif-font);
+      font-size: 15px;
       color: #94a3b8;
       border-top: 1px solid rgba(255, 255, 255, 0.1);
       padding-top: 16px;
@@ -896,13 +916,13 @@
           <div class="logo-box"><img src="logo.png?v=3" alt="Logo" /></div>
           <div class="auth-brand-meta">
             <strong>Güzeller Eğitim Kurumları</strong>
-        
+            <span>Arıza Bildirim Portalı</span>
           </div>
         </div>
       </div>
 
       <div class="auth-showcase-mid">
-        <div class="auth-kicker">Arıza Bildirim Portalı</div>
+        <div class="auth-kicker">Arıza &amp; Bakım Yönetimi</div>
         <h2 class="auth-school-title">Özel Adem Ceylan Final Teknik Koleji</h2>
         <div class="auth-divider"></div>
       </div>
