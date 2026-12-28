@@ -76,11 +76,12 @@
       background: transparent;
     }
 
-    .screen-flag-tr {
-      position: fixed;
+ 
+   .screen-flag-tr {
+      position: absolute;
       top: calc(18px + env(safe-area-inset-top, 0px));
       right: calc(22px + env(safe-area-inset-right, 0px));
-      z-index: 50;
+      z-index: 5;
       height: 24px;
       width: auto;
       object-fit: contain;
@@ -368,7 +369,7 @@
           radial-gradient(circle at 50% 0%, rgba(15, 118, 110, 0.28), transparent 48%),
           linear-gradient(165deg, #070d1f 0%, var(--navy) 52%, var(--navy-2) 100%) !important;
       }
-      .screen-flag-tr {
+       .screen-flag-tr {
         top: calc(14px + env(safe-area-inset-top, 0px));
         right: calc(14px + env(safe-area-inset-right, 0px));
         height: 20px;
