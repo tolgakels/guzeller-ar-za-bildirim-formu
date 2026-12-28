@@ -65,10 +65,26 @@
 
     /* Giriş Ekranı - Kurumsal Split Tasarım */
     .auth-screen {
+      position: relative;
       min-height: 100dvh;
       display: grid;
       grid-template-columns: 1.08fr 0.92fr;
       background: transparent;
+    }
+
+    .screen-flag-tr {
+      position: fixed;
+      top: calc(18px + env(safe-area-inset-top, 0px));
+      right: calc(22px + env(safe-area-inset-right, 0px));
+      z-index: 50;
+      height: 24px;
+      width: auto;
+      object-fit: contain;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      pointer-events: none;
     }
 
     .auth-showcase {
@@ -332,11 +348,19 @@
           radial-gradient(circle at 50% 0%, rgba(15, 118, 110, 0.28), transparent 48%),
           linear-gradient(165deg, #070d1f 0%, var(--navy) 52%, var(--navy-2) 100%) !important;
       }
+      .screen-flag-tr {
+        top: calc(14px + env(safe-area-inset-top, 0px));
+        right: calc(14px + env(safe-area-inset-right, 0px));
+        height: 20px;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+      }
       .auth-showcase { display: none; }
       .auth-panel {
         min-height: 100dvh;
         background: transparent !important;
-        padding: 20px 14px 28px;
+        padding: 48px 14px 28px;
         align-content: center;
       }
       .auth-card {
@@ -345,16 +369,6 @@
         border: 1px solid rgba(255, 255, 255, 0.25);
         box-shadow: 0 24px 60px rgba(2, 6, 23, 0.42);
       }
-      @media (max-width: 920px) {
-  .auth-head h1 {
-    font-family: var(--ui-font);
-    font-size: 19px;
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: 0.04em;
-    color: var(--navy);
-  }
-}
 
       /* Ortadaki ikinci logoyu mobilde gizle */
       .auth-card > .auth-card-logo { display: none; }
@@ -421,6 +435,14 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
       }
+      .auth-head h1 {
+        font-family: var(--ui-font);
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: 0.04em;
+        color: var(--navy);
+      }
     }
 
     /* Kurumsal Üst Bar */
@@ -466,27 +488,18 @@
     }
 
     .brand-text { min-width: 0; }
-   .brand-text strong {
-  display: block;
-  font-family: var(--ui-font);
-  font-size: 14.5px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-@media (max-width: 640px) {
-  .topbar .brand-text strong {
-    font-size: 13px;
-    white-space: normal;
-    line-height: 1.3;
-    letter-spacing: 0.03em;
-  }
-}
+    .brand-text strong {
+      display: block;
+      font-family: var(--ui-font);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .brand-sub {
       display: flex;
@@ -628,7 +641,12 @@
       }
       .topbar .brand { width: 100%; gap: 10px; }
       .topbar .brand-logo { width: 42px; height: 42px; }
-      .topbar .brand-text strong { font-size: 13.5px; white-space: normal; line-height: 1.25; }
+      .topbar .brand-text strong {
+        font-size: 13px;
+        white-space: normal;
+        line-height: 1.3;
+        letter-spacing: 0.03em;
+      }
       .topbar .brand-sub { font-size: 11px; gap: 6px; }
       .topbar .nav-pills { flex: 1; justify-content: center; }
       .topbar .nav-pills button { flex: 1; padding: 7px 10px; font-size: 12.5px; }
@@ -870,6 +888,8 @@
 
   <!-- GİRİŞ EKRANI -->
   <section class="auth-screen" id="authScreen">
+    <img src="bayrak.png?v=2" alt="Türk Bayrağı" class="screen-flag-tr" />
+
     <aside class="auth-showcase">
       <div class="auth-showcase-top">
         <div class="auth-brand-row">
