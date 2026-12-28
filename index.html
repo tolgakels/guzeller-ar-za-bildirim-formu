@@ -506,7 +506,7 @@
 
     .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
 
-   .topbar .brand-logo {
+ .topbar .brand-logo {
   width: 56px;
   height: 56px;
   padding: 0;
@@ -515,7 +515,7 @@
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  overflow: hidden;
+  overflow: visible;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -531,8 +531,6 @@
   box-shadow: none !important;
   filter: none !important;
   mix-blend-mode: normal !important;
-  -webkit-mask-image: url("logo.png?v=9");
-  mask-image: url("logo.png?v=9");
 }
     .brand-text { min-width: 0; }
     .brand-text strong {
