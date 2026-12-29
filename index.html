@@ -704,6 +704,9 @@
       .records-page { margin: 14px auto; padding: 0 12px 32px; }
       .records-bar input[type="text"],
       .records-bar input[type="date"] { width: 100%; }
+      .time-split { padding: 0 8px; }
+      .dt-split { padding: 0 6px; }
+      .dt-split input { font-size: 14px; }
     }
 
     .editor {
@@ -737,31 +740,71 @@
     .field span { font-size: 12px; font-weight: 600; color: #334155; }
 
     .time-split {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 4px;
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       padding: 0 10px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       background: #fff;
     }
-   .time-split input {
-  flex: 1;
-  min-width: 0;
-  border: 0 !important;
-  box-shadow: none !important;
-  padding: 11px 2px !important;
-  text-align: center;
-  font-size: 16px;
-  background: transparent !important;
-}
+    .time-split input {
+      flex: 1;
+      min-width: 0;
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 11px 2px !important;
+      text-align: center;
+      font-size: 16px;
+      background: transparent !important;
+    }
     .time-split span {
       font-weight: 700;
       color: #475569;
       user-select: none;
     }
     .time-split:focus-within {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(11, 19, 43, 0.1);
+    }
+
+    .dt-split {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      padding: 0 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+    }
+    .dt-split input {
+      min-width: 0;
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 11px 1px !important;
+      text-align: center;
+      font-size: 15px;
+      background: transparent !important;
+    }
+    .dt-split input.dd,
+    .dt-split input.mo,
+    .dt-split input.hh,
+    .dt-split input.mm { flex: 1 1 0; }
+    .dt-split input.yr { flex: 1.45 1 0; }
+    .dt-split span {
+      font-weight: 700;
+      color: #475569;
+      user-select: none;
+      font-size: 14px;
+    }
+    .dt-split .dt-gap { width: 6px; display: inline-block; }
+    .dt-split:focus-within {
       border-color: var(--navy);
       box-shadow: 0 0 0 3px rgba(11, 19, 43, 0.1);
     }
@@ -924,8 +967,8 @@
       cursor: pointer; padding: 11px 12px; background: #f8fafc;
       border: 1px solid var(--line); border-radius: 10px; font-size: 13px; color: #334155;
     }
-    .rec-actions { display: flex; gap: 7px; margin-top: auto; }
-    .rec-actions button { flex: 1; padding: 8px; font-size: 12.5px; }
+    .rec-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; }
+    .rec-actions button { flex: 1 1 calc(50% - 4px); padding: 8px; font-size: 12.5px; }
 
     .bottom-bar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 110;
@@ -1069,6 +1112,7 @@
       </div>
 
       <div class="actions">
+        <button class="btn-ghost desktop-only" onclick="startNewForm()">Yeni Form</button>
         <button class="btn-save desktop-only" onclick="saveForm()">Kaydet</button>
         <button class="btn-print desktop-only" onclick="printCurrent()">Yazdır</button>
         <button class="btn-ghost" onclick="signOutUser()">Çıkış Yap</button>
@@ -1092,26 +1136,26 @@
         </div>
 
         <div class="grid-2">
-  <div class="field">
-    <span>Arızanın Çıktığı Saat</span>
-    <div class="time-split" data-target="f_saat_cikis">
-      <input type="text" class="hh" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Saat" autocomplete="off" />
-      <span>:</span>
-      <input type="text" class="mm" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Dakika" autocomplete="off" />
-    </div>
-    <input type="hidden" id="f_saat_cikis" />
-  </div>
+          <div class="field">
+            <span>Arızanın Çıktığı Saat</span>
+            <div class="time-split" data-target="f_saat_cikis">
+              <input type="text" class="hh" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Saat" autocomplete="off" />
+              <span>:</span>
+              <input type="text" class="mm" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Dakika" autocomplete="off" />
+            </div>
+            <input type="hidden" id="f_saat_cikis" />
+          </div>
 
-  <div class="field">
-    <span>Bakıma Bildirildiği Saat</span>
-    <div class="time-split" data-target="f_saat_bildirim">
-      <input type="text" class="hh" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Saat" autocomplete="off" />
-      <span>:</span>
-      <input type="text" class="mm" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Dakika" autocomplete="off" />
-    </div>
-    <input type="hidden" id="f_saat_bildirim" />
-  </div>
-</div>
+          <div class="field">
+            <span>Bakıma Bildirildiği Saat</span>
+            <div class="time-split" data-target="f_saat_bildirim">
+              <input type="text" class="hh" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Saat" autocomplete="off" />
+              <span>:</span>
+              <input type="text" class="mm" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Dakika" autocomplete="off" />
+            </div>
+            <input type="hidden" id="f_saat_bildirim" />
+          </div>
+        </div>
 
         <label class="field">
           <span>Arızalanan Makine</span>
@@ -1163,10 +1207,21 @@
         </div>
 
         <div class="grid-2">
-          <label class="field">
+          <div class="field">
             <span>Giderildiği Tarih &amp; Saat</span>
-            <input type="datetime-local" id="f_giderim_tarih" oninput="syncPreview()" />
-          </label>
+            <div class="dt-split" data-target="f_giderim_tarih">
+              <input type="text" class="dd" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Gün" autocomplete="off" />
+              <span>.</span>
+              <input type="text" class="mo" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Ay" autocomplete="off" />
+              <span>.</span>
+              <input type="text" class="yr" inputmode="numeric" maxlength="4" placeholder="----" aria-label="Yıl" autocomplete="off" />
+              <span class="dt-gap"></span>
+              <input type="text" class="hh" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Saat" autocomplete="off" />
+              <span>:</span>
+              <input type="text" class="mm" inputmode="numeric" maxlength="2" placeholder="--" aria-label="Dakika" autocomplete="off" />
+            </div>
+            <input type="hidden" id="f_giderim_tarih" />
+          </div>
           <label class="field">
             <span>Toplam Çalışma Süresi</span>
             <input type="text" id="f_sure" placeholder="Örn: 45 dk" oninput="syncPreview()" />
@@ -1300,6 +1355,7 @@
     </section>
 
     <div class="bottom-bar">
+      <button class="btn-outline" onclick="startNewForm()">Yeni</button>
       <button class="btn-save" onclick="saveForm()">Kaydet</button>
       <button class="btn-print" onclick="printCurrent()">Yazdır</button>
     </div>
@@ -1310,6 +1366,7 @@
     <div class="modal-toolbar">
       <strong id="modalTitle">Form Önizleme</strong>
       <div style="display:flex; gap:8px;">
+        <button class="btn-navy" onclick="editFromModal()">Düzenle</button>
         <button class="btn-print" onclick="printZoomed()">Yazdır</button>
         <button class="btn-ghost" onclick="closeModal()">Kapat</button>
       </div>
@@ -1333,6 +1390,7 @@
     let currentUser = null;
     let recordsCache = [];
     let currentId = null;
+    let isEditingExisting = false;
     let isSavingForm = false;
     let selectedIds = new Set();
     let zoomedId = null;
@@ -1349,6 +1407,23 @@
       if (now - lastTouchEnd <= 300) e.preventDefault();
       lastTouchEnd = now;
     }, { passive: false });
+
+    function escapeHTML(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateTimeForDisplay(val) {
+      if (!val) return '';
+      const [datePart = '', timePart = ''] = String(val).split('T');
+      const m = datePart.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(val).replace('T', ' ');
+      return timePart ? `${m[3]}.${m[2]}.${m[1]} ${timePart}` : `${m[3]}.${m[2]}.${m[1]}`;
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1439,6 +1514,7 @@
       try { sessionStorage.removeItem('guzeller_auth_token'); } catch {}
       currentUser = null;
       currentId = null;
+      isEditingExisting = false;
       recordsCache = [];
       selectedIds.clear();
       document.body.classList.add('auth-mode');
@@ -1725,6 +1801,71 @@
       if (sigHandlers[canvasId]) sigHandlers[canvasId].clear();
     }
 
+    function loadSigToCanvas(canvasId, imgId, dataUrl) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      const imgEl = document.getElementById(imgId);
+      sigHistory[canvasId] = [];
+
+      if (!dataUrl) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        imgEl.removeAttribute('src');
+        updateUndoState(canvasId);
+        return;
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      if (rect.width && (canvas.width !== rect.width * ratio || canvas.height !== rect.height * ratio)) {
+        canvas.width = rect.width * ratio;
+        canvas.height = rect.height * ratio;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#0f172a';
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const w = rect.width || canvas.width;
+        const h = rect.height || canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        sigHistory[canvasId] = [dataUrl];
+        imgEl.src = dataUrl;
+        updateUndoState(canvasId);
+      };
+      img.src = dataUrl;
+    }
+
+    function setTimeSplitValue(targetId, value) {
+      const hidden = document.getElementById(targetId);
+      const wrap = document.querySelector(`.time-split[data-target="${targetId}"]`);
+      if (hidden) hidden.value = value || '';
+      if (!wrap) return;
+      const [hh = '', mm = ''] = String(value || '').split(':');
+      wrap.querySelector('.hh').value = hh;
+      wrap.querySelector('.mm').value = mm;
+    }
+
+    function setDateTimeSplitValue(targetId, value) {
+      const hidden = document.getElementById(targetId);
+      const wrap = document.querySelector(`.dt-split[data-target="${targetId}"]`);
+      if (hidden) hidden.value = value || '';
+      if (!wrap) return;
+
+      const [datePart = '', timePart = ''] = String(value || '').split('T');
+      const [yr = '', mo = '', dd = ''] = datePart.split('-');
+      const [hh = '', mm = ''] = timePart.split(':');
+
+      wrap.querySelector('.dd').value = dd;
+      wrap.querySelector('.mo').value = mo;
+      wrap.querySelector('.yr').value = yr;
+      wrap.querySelector('.hh').value = hh;
+      wrap.querySelector('.mm').value = mm;
+    }
+
     function setupTimeSplits() {
       document.querySelectorAll('.time-split').forEach((wrap) => {
         const targetId = wrap.dataset.target;
@@ -1776,6 +1917,117 @@
       });
     }
 
+    function setupDateTimeSplits() {
+      document.querySelectorAll('.dt-split').forEach((wrap) => {
+        const targetId = wrap.dataset.target;
+        const hidden = document.getElementById(targetId);
+        const dd = wrap.querySelector('.dd');
+        const mo = wrap.querySelector('.mo');
+        const yr = wrap.querySelector('.yr');
+        const hh = wrap.querySelector('.hh');
+        const mm = wrap.querySelector('.mm');
+        const parts = [dd, mo, yr, hh, mm];
+
+        const syncHidden = () => {
+          const d = dd.value.replace(/\D/g, '').slice(0, 2);
+          const m = mo.value.replace(/\D/g, '').slice(0, 2);
+          const y = yr.value.replace(/\D/g, '').slice(0, 4);
+          const h = hh.value.replace(/\D/g, '').slice(0, 2);
+          const min = mm.value.replace(/\D/g, '').slice(0, 2);
+
+          if (!d && !m && !y && !h && !min) {
+            hidden.value = '';
+          } else {
+            const datePart = `${(y || '0000').padEnd(4, '0')}-${(m || '01').padStart(2, '0')}-${(d || '01').padStart(2, '0')}`;
+            const timePart = `${(h || '00').padStart(2, '0')}:${(min || '00').padStart(2, '0')}`;
+            hidden.value = `${datePart}T${timePart}`;
+          }
+          syncPreview();
+        };
+
+        const focusPrev = (idx) => {
+          if (idx <= 0) return;
+          const prev = parts[idx - 1];
+          prev.focus();
+          const len = prev.value.length;
+          prev.setSelectionRange(len, len);
+        };
+
+        dd.addEventListener('input', () => {
+          dd.value = dd.value.replace(/\D/g, '').slice(0, 2);
+          if (dd.value.length === 2) {
+            if (Number(dd.value) < 1) dd.value = '01';
+            if (Number(dd.value) > 31) dd.value = '31';
+            mo.focus();
+            mo.select();
+          }
+          syncHidden();
+        });
+
+        mo.addEventListener('input', () => {
+          mo.value = mo.value.replace(/\D/g, '').slice(0, 2);
+          if (mo.value.length === 2) {
+            if (Number(mo.value) < 1) mo.value = '01';
+            if (Number(mo.value) > 12) mo.value = '12';
+            yr.focus();
+            yr.select();
+          }
+          syncHidden();
+        });
+
+        yr.addEventListener('input', () => {
+          yr.value = yr.value.replace(/\D/g, '').slice(0, 4);
+          if (yr.value.length === 4) {
+            hh.focus();
+            hh.select();
+          }
+          syncHidden();
+        });
+
+        hh.addEventListener('input', () => {
+          hh.value = hh.value.replace(/\D/g, '').slice(0, 2);
+          if (Number(hh.value) > 23) hh.value = '23';
+          if (hh.value.length === 2) {
+            mm.focus();
+            mm.select();
+          }
+          syncHidden();
+        });
+
+        mm.addEventListener('input', () => {
+          mm.value = mm.value.replace(/\D/g, '').slice(0, 2);
+          if (Number(mm.value) > 59) mm.value = '59';
+          syncHidden();
+        });
+
+        parts.forEach((inp, idx) => {
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && inp.value.length === 0 && idx > 0) {
+              e.preventDefault();
+              focusPrev(idx);
+            }
+          });
+        });
+
+        dd.addEventListener('blur', () => {
+          if (dd.value.length === 1) dd.value = dd.value.padStart(2, '0');
+          syncHidden();
+        });
+        mo.addEventListener('blur', () => {
+          if (mo.value.length === 1) mo.value = mo.value.padStart(2, '0');
+          syncHidden();
+        });
+        hh.addEventListener('blur', () => {
+          if (hh.value.length === 1) hh.value = hh.value.padStart(2, '0');
+          syncHidden();
+        });
+        mm.addEventListener('blur', () => {
+          if (mm.value.length === 1) mm.value = mm.value.padStart(2, '0');
+          syncHidden();
+        });
+      });
+    }
+
     function syncPreview() {
       const pairs = [
         ['f_saat_cikis', 'p_saat_cikis'], ['f_saat_bildirim', 'p_saat_bildirim'],
@@ -1788,7 +2040,7 @@
         const dst = document.getElementById(d);
         if (!src || !dst) return;
         let v = src.value || '';
-        if (s === 'f_giderim_tarih' && v) v = v.replace('T', ' ');
+        if (s === 'f_giderim_tarih' && v) v = formatDateTimeForDisplay(v);
         dst.innerText = v;
       });
       const nedenler = [...document.querySelectorAll('#nedenChecks input:checked')].map(i => i.value);
@@ -1804,20 +2056,79 @@
 
     function resetEditorForNextRecord() {
       currentId = makeFormId();
+      isEditingExisting = false;
       document.querySelectorAll('.editor input[type="text"], .editor input[type="hidden"], .editor input[type="time"], .editor input[type="datetime-local"], .editor textarea').forEach(el => el.value = '');
+      setTimeSplitValue('f_saat_cikis', '');
+      setTimeSplitValue('f_saat_bildirim', '');
+      setDateTimeSplitValue('f_giderim_tarih', '');
       document.querySelectorAll('#nedenChecks input, input[name="durus"]').forEach(el => el.checked = false);
       clearSig('sig1', 'p_sig1');
       clearSig('sig2', 'p_sig2');
       syncPreview();
     }
 
-    function collectCurrentData(idOverride) {
+    function startNewForm() {
+      resetEditorForNextRecord();
+      goPage('form');
+      switchTab('form');
+      showToast('Yeni boş form açıldı.');
+    }
+
+    function editRecord(id) {
+      const r = getAll().find(x => x.id === id);
+      if (!r) return;
+
+      currentId = r.id;
+      isEditingExisting = true;
+      setTimeSplitValue('f_saat_cikis', r.saat_cikis || '');
+      setTimeSplitValue('f_saat_bildirim', r.saat_bildirim || '');
+      setDateTimeSplitValue('f_giderim_tarih', r.giderim_tarih || '');
+
+      document.getElementById('f_makine').value = r.makine || '';
+      document.getElementById('f_tanim').value = r.tanim || '';
+      document.getElementById('f_sorumlu1').value = r.sorumlu1 || '';
+      document.getElementById('f_sure').value = r.sure || '';
+      document.getElementById('f_gideren').value = r.gideren || '';
+      document.getElementById('f_parca').value = r.parca || '';
+      document.getElementById('f_aciklama').value = r.aciklama || '';
+      document.getElementById('f_sorumlu2').value = r.sorumlu2 || '';
+
+      const nedenSet = new Set(r.nedenler || []);
+      document.querySelectorAll('#nedenChecks input').forEach(cb => {
+        cb.checked = nedenSet.has(cb.value);
+      });
+
+      document.querySelectorAll('input[name="durus"]').forEach(radio => {
+        radio.checked = radio.value === (r.durus || '');
+      });
+
+      syncPreview();
+      goPage('form');
+      switchTab('form');
+
+      setTimeout(() => {
+        loadSigToCanvas('sig1', 'p_sig1', r.sig1 || '');
+        loadSigToCanvas('sig2', 'p_sig2', r.sig2 || '');
+      }, 80);
+
+      showToast(`"${r.makine || 'İsimsiz Form'}" düzenleme için yüklendi.`);
+    }
+
+    function editFromModal() {
+      if (!zoomedId) return;
+      const id = zoomedId;
+      closeModal();
+      editRecord(id);
+    }
+
+    function collectCurrentData(idOverride, existingRecord) {
       const val = (id) => (document.getElementById(id)?.value || '');
       return {
         id: idOverride || currentId || makeFormId(),
-        user_id: currentUser?.id || '',
-        isoDate: new Date().toISOString().slice(0, 10),
-        savedAt: new Date().toLocaleString('tr-TR'),
+        user_id: currentUser?.id || existingRecord?.user_id || '',
+        isoDate: existingRecord?.isoDate || new Date().toISOString().slice(0, 10),
+        savedAt: isEditingExisting ? (existingRecord?.savedAt || new Date().toLocaleString('tr-TR')) : new Date().toLocaleString('tr-TR'),
+        updatedAt: new Date().toLocaleString('tr-TR'),
         saat_cikis: val('f_saat_cikis'),
         saat_bildirim: val('f_saat_bildirim'),
         makine: val('f_makine'),
@@ -1840,11 +2151,16 @@
       if (isSavingForm) return;
       isSavingForm = true;
       try {
+        const wasEditing = isEditingExisting;
         let recordId = currentId || makeFormId();
-        if (recordsCache.some(r => r.id === recordId)) {
+        const existingIdx = recordsCache.findIndex(r => r.id === recordId);
+        const existingRecord = existingIdx >= 0 ? recordsCache[existingIdx] : null;
+
+        if (!wasEditing && existingIdx >= 0) {
           recordId = makeFormId();
         }
-        const data = collectCurrentData(recordId);
+
+        const data = collectCurrentData(recordId, existingRecord);
 
         const records = [...getAll()];
         const i = records.findIndex(r => r.id === data.id);
@@ -1861,7 +2177,8 @@
 
         await flushQueue();
         resetEditorForNextRecord();
-        showToast(readQueue().length ? 'Kaydedildi (kuyrukta), yeni kayda geçildi.' : 'Kaydedildi, yeni kayda geçildi.');
+        const msg = wasEditing ? 'Kayıt güncellendi.' : 'Kaydedildi, yeni kayda geçildi.';
+        showToast(readQueue().length ? `${msg} (kuyrukta)` : msg);
       } catch (err) {
         console.error('saveForm error:', err);
         resetEditorForNextRecord();
@@ -1873,7 +2190,7 @@
 
     function buildPaperHTML(r) {
       const sq = cond => `<span class="sq">${cond ? '✓' : ''}</span>`;
-      const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+      const esc = s => escapeHTML(s).replace(/\n/g, '<br>');
       return `
       <div class="paper">
         <table class="form-table">
@@ -1905,7 +2222,7 @@
             <span class="box-check">VAR ${sq(r.durus==='VAR')}</span>
             <span class="box-check">YOK ${sq(r.durus==='YOK')}</span>
           </td></tr>
-          <tr><td class="lbl">Arızanın Giderildiği Tarih&amp;Saat :</td><td class="form-value">${esc((r.giderim_tarih||'').replace('T',' '))}</td></tr>
+          <tr><td class="lbl">Arızanın Giderildiği Tarih&amp;Saat :</td><td class="form-value">${esc(formatDateTimeForDisplay(r.giderim_tarih || ''))}</td></tr>
           <tr><td class="lbl">Arızayı Gideren :</td><td class="form-value">${esc(r.gideren)}</td></tr>
           <tr><td class="lbl">Toplam Bakım Elemanı Çalışma Süresi :</td><td class="form-value">${esc(r.sure)}</td></tr>
           <tr><td class="lbl" style="height:58px;">Kullanılan Yedek Parça :</td><td class="form-value">${esc(r.parca)}</td></tr>
@@ -1947,28 +2264,30 @@
       grid.innerHTML = all.map(r => {
         const checked = selectedIds.has(r.id);
         const hasSig = Boolean(r.sig1 || r.sig2);
+        const safeId = escapeHTML(r.id);
         return `
         <div class="rec-card ${checked ? 'selected' : ''}">
           <div class="rec-top">
             <label class="rec-check">
-              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleOne('${r.id}', this.checked)" />
-              <span>${r.makine || 'İsimsiz Form'}</span>
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleOne('${safeId}', this.checked)" />
+              <span>${escapeHTML(r.makine || 'İsimsiz Form')}</span>
             </label>
-            <span class="rec-date">${r.savedAt || ''}</span>
+            <span class="rec-date">${escapeHTML(r.savedAt || '')}</span>
           </div>
           <div class="tags">
             ${r.durus === 'VAR' ? '<span class="tag stop-yes">Duruş Var</span>' : r.durus === 'YOK' ? '<span class="tag stop-no">Duruş Yok</span>' : '<span class="tag">Duruş Belirsiz</span>'}
             ${hasSig ? '<span class="tag sig-ok">İmzalı</span>' : '<span class="tag">İmzasız</span>'}
-            ${(r.nedenler || []).slice(0, 2).map(n => `<span class="tag">${n}</span>`).join('')}
+            ${(r.nedenler || []).slice(0, 2).map(n => `<span class="tag">${escapeHTML(n)}</span>`).join('')}
           </div>
-          <div class="rec-body" onclick="openZoom('${r.id}')">
-            <div><b>Arıza:</b> ${r.tanim || '-'}</div>
-            <div><b>Gideren:</b> ${r.gideren || '-'}</div>
+          <div class="rec-body" onclick="openZoom('${safeId}')">
+            <div><b>Arıza:</b> ${escapeHTML(r.tanim || '-')}</div>
+            <div><b>Gideren:</b> ${escapeHTML(r.gideren || '-')}</div>
           </div>
           <div class="rec-actions">
-            <button class="btn-outline" onclick="openZoom('${r.id}')">Önizle</button>
-            <button class="btn-print" onclick="printSingle('${r.id}')">Yazdır</button>
-            <button class="btn-danger" onclick="deleteOne('${r.id}')">Sil</button>
+            <button class="btn-outline" onclick="openZoom('${safeId}')">Önizle</button>
+            <button class="btn-navy" onclick="editRecord('${safeId}')">Düzenle</button>
+            <button class="btn-print" onclick="printSingle('${safeId}')">Yazdır</button>
+            <button class="btn-danger" onclick="deleteOne('${safeId}')">Sil</button>
           </div>
         </div>`;
       }).join('');
@@ -2038,7 +2357,10 @@
       setTimeout(cleanup, 1500);
     }
 
-    function printCurrent() { printList([collectCurrentData()]); }
+    function printCurrent() {
+      const existing = recordsCache.find(r => r.id === currentId);
+      printList([collectCurrentData(currentId, existing)]);
+    }
     function printSingle(id) { const r = getAll().find(x => x.id === id); if (r) printList([r]); }
     function printZoomed() { if (zoomedId) printSingle(zoomedId); }
     function printSelected() { printList(getAll().filter(r => selectedIds.has(r.id))); }
@@ -2117,6 +2439,7 @@
     setupSignature('sig1', 'p_sig1');
     setupSignature('sig2', 'p_sig2');
     setupTimeSplits();
+    setupDateTimeSplits();
     window.addEventListener('online', () => { flushQueue().then(() => syncFromCloud(true)); });
 
     (async () => {
