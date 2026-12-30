@@ -572,6 +572,7 @@
       </div>
 
       <div class="actions">
+        <button class="btn-ghost hidden" id="topBackToRecordsBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
         <button class="btn-ghost desktop-only" onclick="startNewForm()">＋ Yeni Form</button>
         <button class="btn-save desktop-only" onclick="saveForm()">✓ Kaydet</button>
         <button class="btn-excel desktop-only hidden" id="topExcelBtn" onclick="exportRecordsExcel()">⇪ Excel</button>
@@ -594,6 +595,7 @@
       <section class="editor" id="formPane">
         <div class="section-head">
           <div class="section-title"><span class="step-num">1</span> Arıza Bildirimi Yapan Bölüm</div>
+          <button type="button" class="btn-outline btn-sm hidden" id="editorTopBackBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
         </div>
 
         <div class="grid-2">
@@ -746,6 +748,7 @@
         </div>
 
         <div class="form-footer-actions">
+          <button type="button" class="btn-outline hidden" id="backToRecordsBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
           <button type="button" class="btn-outline" onclick="startNewForm()">Yeni Form</button>
           <button type="button" class="btn-save" onclick="saveForm()">Kaydet</button>
           <button type="button" class="btn-print" onclick="printCurrent()">Yazdır</button>
@@ -1066,7 +1069,7 @@
 
     async function signOutUser() {
       try { if (sb) await sb.auth.signOut({ scope: 'local' }); } catch {}
-      currentUser = null; currentId = null; isEditingExisting = false; recordsCache = []; selectedIds.clear();
+      currentUser = null; currentId = null; isEditingExisting = false; updateEditBackButton(); recordsCache = []; selectedIds.clear();
       document.body.classList.add('auth-mode');
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
@@ -1498,8 +1501,21 @@
 
     function makeFormId() { return 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2,6); }
 
+    function updateEditBackButton() {
+      ['topBackToRecordsBtn', 'editorTopBackBtn', 'backToRecordsBtn'].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.classList.toggle('hidden', !isEditingExisting);
+      });
+    }
+
+    function cancelEditAndGoBack() {
+      resetEditorForNextRecord();
+      goPage('records');
+      showToast('Düzenleme iptal edildi, kayıtlara dönüldü.');
+    }
+
     function resetEditorForNextRecord() {
-      currentId = makeFormId(); isEditingExisting = false;
+      currentId = makeFormId(); isEditingExisting = false; updateEditBackButton();
       document.querySelectorAll('.editor input[type="text"], .editor input[type="hidden"], .editor textarea').forEach(el => el.value = '');
       setDateSplitValue('f_cikis_tarih', ''); setTimeSplitValue('f_saat_cikis', ''); setTimeSplitValue('f_saat_bildirim', ''); setDateTimeSplitValue('f_giderim_tarih', '');
       document.querySelectorAll('#nedenChecks input, input[name="durus"]').forEach(el => el.checked = false);
@@ -1510,7 +1526,7 @@
 
     function editRecord(id) {
       const r = getAll().find(x => x.id === id); if (!r) return;
-      currentId = r.id; isEditingExisting = true;
+      currentId = r.id; isEditingExisting = true; updateEditBackButton();
       setDateSplitValue('f_cikis_tarih', r.cikis_tarih || r.isoDate || '');
       setTimeSplitValue('f_saat_cikis', r.saat_cikis || '');
       setTimeSplitValue('f_saat_bildirim', r.saat_bildirim || '');
