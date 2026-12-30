@@ -263,15 +263,31 @@
       .topbar .actions .desktop-only { display: none; }
     }
 
-    @media (max-width: 640px) {
+  @media (max-width: 640px) {
       .topbar { padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; gap: 8px; }
       .topbar .brand { width: 100%; gap: 11px; }
       .topbar .brand-logo { width: 48px; height: 48px; }
       .topbar .brand-text strong { font-size: 20px; white-space: normal; }
-      .topbar-center { width: 100%; justify-content: space-between; }
+
+      .topbar-center {
+        width: auto;
+        flex: 1 1 auto;
+        justify-content: flex-start;
+      }
+      .topbar .actions {
+        width: auto;
+        margin-left: auto;
+        justify-content: flex-end;
+      }
       .nav-tabs { gap: 16px; }
       .nav-tab.active::after { bottom: -10px; }
-      .topbar .actions .btn-exit { border-left: 0; padding-left: 8px; }
+      .topbar .actions .btn-exit {
+        border-left: 0;
+        padding-left: 8px;
+        padding-right: 0;
+        margin-left: 0;
+      }
+
       .editor { padding: 15px; border-radius: 16px; }
       .paper-shell { padding: 10px; }
       .records-page { margin: 14px auto; padding: 0 12px 32px; }
