@@ -11,6 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     :root {
       --navy: #0b132b;
@@ -224,6 +226,8 @@
     .btn-save:hover { background: #115e59; }
     .btn-excel { background: #15803d; color: #fff; }
     .btn-excel:hover { background: #166534; }
+    .btn-pdf { background: #1d4ed8; color: #fff; }
+    .btn-pdf:hover { background: #1e40af; }
     .btn-print { background: var(--red); color: #fff; }
     .btn-print:hover { background: var(--red-dark); }
     .btn-navy { background: var(--navy); color: #fff; }
@@ -263,7 +267,7 @@
       .topbar .actions .desktop-only { display: none; }
     }
 
-  @media (max-width: 640px) {
+    @media (max-width: 640px) {
       .topbar { padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; gap: 8px; }
       .topbar .brand { width: 100%; gap: 11px; }
       .topbar .brand-logo { width: 48px; height: 48px; }
@@ -398,6 +402,8 @@
     .records-toolbar .btn-sm { height: 33px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
     .records-toolbar .btn-excel { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
     .records-toolbar .btn-excel:hover { background: #dcfce7; }
+    .records-toolbar .btn-pdf { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .records-toolbar .btn-pdf:hover { background: #dbeafe; }
     .records-toolbar .btn-print { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
     .records-toolbar .btn-print:hover { background: #ffe4e6; }
     .records-toolbar .btn-danger { background: #fff; color: #b91c1c; border: 1px solid #fecaca; }
@@ -432,6 +438,7 @@
     .row-actions .btn-sm { height: 30px; padding: 0 10px; font-size: 11.5px; border-radius: 7px; }
     .row-actions .btn-outline { border-color: #e2e8f0; color: #334155; background: #fff; }
     .row-actions .btn-navy { background: #0f172a; color: #fff; }
+    .row-actions .btn-pdf { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
     .row-actions .btn-print { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
     .row-actions .btn-danger { background: transparent; border: 1px solid #e2e8f0; color: #64748b; }
     .row-actions .btn-danger:hover { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
@@ -592,6 +599,7 @@
         <button class="btn-ghost desktop-only" onclick="startNewForm()">＋ Yeni Form</button>
         <button class="btn-save desktop-only" onclick="saveForm()">✓ Kaydet</button>
         <button class="btn-excel desktop-only hidden" id="topExcelBtn" onclick="exportRecordsExcel()">⇪ Excel</button>
+        <button class="btn-pdf desktop-only" id="topPdfBtn" onclick="handleTopPDF()">⤓ PDF İndir</button>
         <button class="btn-print desktop-only" onclick="printCurrent()">⎙ Yazdır</button>
         <button class="btn-ghost btn-exit" onclick="signOutUser()">Çıkış Yap</button>
       </div>
@@ -767,6 +775,7 @@
           <button type="button" class="btn-outline hidden" id="backToRecordsBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
           <button type="button" class="btn-outline" onclick="startNewForm()">Yeni Form</button>
           <button type="button" class="btn-save" onclick="saveForm()">Kaydet</button>
+          <button type="button" class="btn-pdf" onclick="downloadCurrentPDF()">PDF İndir</button>
           <button type="button" class="btn-print" onclick="printCurrent()">Yazdır</button>
         </div>
       </section>
@@ -851,6 +860,7 @@
           </div>
           <div class="toolbar-group">
             <button class="btn-excel btn-sm" onclick="exportRecordsExcel()">⇪ Excel'e Aktar (.xls)</button>
+            <button class="btn-pdf btn-sm" id="barPdfBtn" onclick="handleToolbarPDF()">⤓ PDF İndir</button>
             <button class="btn-print btn-sm" id="barPrintBtn" onclick="handleToolbarPrint()" disabled>⎙ Yazdır</button>
             <button class="btn-outline btn-sm" onclick="syncFromCloud(true)">↻ Yenile</button>
           </div>
@@ -878,7 +888,7 @@
               <th class="sortable" onclick="setSort('tanim')">Arıza / Durum</th>
               <th class="sortable" onclick="setSort('gideren')">Gideren</th>
               <th class="sortable" onclick="setSort('savedAt')">Kayıt Tarihi</th>
-              <th style="width:230px;">İşlemler</th>
+              <th style="width:280px;">İşlemler</th>
             </tr>
           </thead>
           <tbody id="recordsTbody"></tbody>
@@ -894,6 +904,7 @@
     <div class="bottom-bar">
       <button class="btn-outline" onclick="startNewForm()">Yeni</button>
       <button class="btn-save" onclick="saveForm()">Kaydet</button>
+      <button class="btn-pdf" onclick="downloadCurrentPDF()">PDF</button>
       <button class="btn-print" onclick="printCurrent()">Yazdır</button>
     </div>
   </div>
@@ -904,6 +915,7 @@
       <strong id="modalTitle">Form Önizleme</strong>
       <div style="display:flex; gap:8px;">
         <button class="btn-navy" onclick="editFromModal()">Düzenle</button>
+        <button class="btn-pdf" onclick="downloadZoomedPDF()">PDF İndir</button>
         <button class="btn-print" onclick="printZoomed()">Yazdır</button>
         <button class="btn-ghost" onclick="closeModal()">Kapat</button>
       </div>
@@ -990,7 +1002,7 @@
     let sb = null, authStorageMode = null, currentUser = null;
     let recordsCache = [], currentId = null, isEditingExisting = false, isSavingForm = false;
     let selectedIds = new Set(), zoomedId = null, dbPromise = null, toastTimer = null;
-    let sortKey = 'savedAt', sortDir = -1, currentPage = 1;
+    let sortKey = 'savedAt', sortDir = -1, currentPage = 1, currentPageName = 'form';
     const sigHistory = { sig1: [], sig2: [] }, sigHandlers = {};
 
     let pickerMode = 'date', pickerTargetId = null;
@@ -1200,6 +1212,7 @@
     }
 
     function goPage(page) {
+      currentPageName = page;
       const isForm = page === 'form';
       document.getElementById('formPage').classList.toggle('hidden', !isForm);
       document.getElementById('mobileTabs').classList.toggle('hidden', !isForm);
@@ -1663,6 +1676,7 @@
             <div class="row-actions">
               <button class="btn-outline btn-sm" onclick="openZoom('${safeId}')">Önizle</button>
               <button class="btn-navy btn-sm" onclick="editRecord('${safeId}')">Düzenle</button>
+              <button class="btn-pdf btn-sm" onclick="downloadSinglePDF('${safeId}')">PDF</button>
               <button class="btn-print btn-sm" onclick="printSingle('${safeId}')">Yazdır</button>
               <button class="btn-danger btn-sm" onclick="deleteOne('${safeId}')">Sil</button>
             </div>
@@ -1688,6 +1702,7 @@
       const editBtn = document.getElementById('barEditBtn'); if (editBtn) editBtn.disabled = count !== 1;
       const delBtn = document.getElementById('barDeleteBtn'); if (delBtn) { delBtn.disabled = count === 0; delBtn.textContent = count >= 2 ? `Toplu Sil (${count})` : 'Sil'; }
       const printBtn = document.getElementById('barPrintBtn'); if (printBtn) { printBtn.disabled = count === 0; printBtn.textContent = count >= 2 ? `⎙ Toplu Yazdır (${count})` : '⎙ Yazdır'; }
+      const pdfBtn = document.getElementById('barPdfBtn'); if (pdfBtn) { pdfBtn.textContent = count >= 2 ? `⤓ Toplu PDF (${count})` : '⤓ PDF İndir'; }
     }
 
     function clearAllSelections() { if (!selectedIds.size) return; selectedIds.clear(); renderRecords(); showToast('Tüm seçimler kaldırıldı.'); }
@@ -1700,6 +1715,7 @@
     }
 
     function handleToolbarPrint() { if (selectedIds.size > 0) return printSelected(); return showToast('Yazdırmak için en az bir kayıt seçin.'); }
+    function handleTopPDF() { return currentPageName === 'records' ? handleToolbarPDF() : downloadCurrentPDF(); }
     function openZoom(id) { const r = getAll().find(x => x.id === id); if (!r) return; zoomedId = id; document.getElementById('modalTitle').textContent = `${r.makine || 'Form'} · ${getReadableSavedAt(r)}`; document.getElementById('zoomPaperContainer').innerHTML = buildPaperHTML(r); document.getElementById('zoomModal').classList.remove('hidden'); }
     function closeModal() { document.getElementById('zoomModal').classList.add('hidden'); }
 
@@ -1721,6 +1737,138 @@
     function printSingle(id) { const r = getAll().find(x => x.id === id); if (r) printList([r]); }
     function printZoomed() { if (zoomedId) printSingle(zoomedId); }
     function printSelected() { printList(getAll().filter(r => selectedIds.has(r.id))); }
+
+    /* PDF İndir (Resim Tabanlı A4 - Logo Gömülü) */
+    function imgElementToDataURL(imgEl) {
+      if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return '';
+      try {
+        const c = document.createElement('canvas');
+        c.width = imgEl.naturalWidth;
+        c.height = imgEl.naturalHeight;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(imgEl, 0, 0);
+        return c.toDataURL('image/png');
+      } catch {
+        return '';
+      }
+    }
+
+    async function resolveLogoDataURL() {
+      const domLogo = document.querySelector('#livePaper .header-brand img, .topbar .brand-logo img, .auth-brand-row img');
+      const fromDom = imgElementToDataURL(domLogo);
+      if (fromDom) return fromDom;
+
+      try {
+        const res = await fetch('logo.png?v=6', { cache: 'force-cache' });
+        if (res.ok) {
+          const blob = await res.blob();
+          return await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+            reader.onerror = () => resolve('');
+            reader.readAsDataURL(blob);
+          });
+        }
+      } catch {}
+
+      return await new Promise((resolve) => {
+        const probe = new Image();
+        probe.crossOrigin = 'anonymous';
+        probe.onload = () => resolve(imgElementToDataURL(probe));
+        probe.onerror = () => resolve('');
+        probe.src = 'logo.png?v=6';
+      });
+    }
+
+    async function downloadRecordsAsPDF(records, fileName) {
+      if (!records.length) return showToast('PDF için kayıt seçin.');
+      if (!window.html2canvas || !window.jspdf?.jsPDF) {
+        return showToast('PDF kütüphanesi yüklenemedi. Yazdır ile PDF kaydetmeyi dene.');
+      }
+
+      showToast(records.length > 1 ? `${records.length} kayıt PDF olarak hazırlanıyor...` : 'PDF hazırlanıyor...');
+      const host = document.createElement('div');
+      host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1;pointer-events:none;';
+      document.body.appendChild(host);
+
+      try {
+        const logoDataUrl = await resolveLogoDataURL();
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        for (let i = 0; i < records.length; i++) {
+          host.innerHTML = buildPaperHTML(records[i]);
+          const paper = host.firstElementChild;
+          if (!paper) throw new Error('Kağıt elemanı bulunamadı');
+
+          paper.style.width = '794px';
+          paper.style.minHeight = '1123px';
+          paper.style.padding = '28px 32px';
+
+          const imgs = [...paper.querySelectorAll('img')];
+          for (const img of imgs) {
+            const src = img.getAttribute('src') || '';
+            if (!src) {
+              img.remove();
+              continue;
+            }
+            if (src.includes('logo.png')) {
+              if (logoDataUrl) {
+                img.src = logoDataUrl;
+              } else {
+                // file:// veya CORS kısıtında tainted canvas hatasını kesin önlemek için kaldır
+                img.remove();
+              }
+            } else if (!src.startsWith('data:image/')) {
+              img.remove();
+            }
+          }
+
+          await waitForPrintImages(paper);
+
+          const canvas = await window.html2canvas(paper, {
+            scale: 1.5,
+            useCORS: true,
+            allowTaint: false,
+            logging: false,
+            backgroundColor: '#ffffff',
+            width: 794,
+            windowWidth: 794
+          });
+
+          const imgData = canvas.toDataURL('image/jpeg', 0.92);
+          if (i > 0) pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+        }
+
+        pdf.save(fileName || `ariza_bildirim_${new Date().toISOString().slice(0, 10)}.pdf`);
+        showToast(`${records.length} kayıt PDF olarak indirildi.`);
+      } catch (err) {
+        console.error('PDF oluşturma hatası:', err);
+        showToast('PDF hatası: ' + (err?.message || 'Bilinmeyen hata'));
+      } finally {
+        host.remove();
+      }
+    }
+
+    function downloadCurrentPDF() {
+      const rec = collectCurrentData(currentId, recordsCache.find(r => r.id === currentId));
+      downloadRecordsAsPDF([rec], `ariza_formu_${new Date().toISOString().slice(0, 10)}.pdf`);
+    }
+
+    function downloadSinglePDF(id) {
+      const rec = getAll().find(r => r.id === id);
+      if (rec) downloadRecordsAsPDF([rec], `ariza_${id}.pdf`);
+    }
+
+    function downloadZoomedPDF() {
+      if (zoomedId) downloadSinglePDF(zoomedId);
+    }
+
+    function handleToolbarPDF() {
+      const list = selectedIds.size ? getAll().filter(r => selectedIds.has(r.id)) : filteredRecords();
+      downloadRecordsAsPDF(list, `ariza_raporu_${new Date().toISOString().slice(0, 10)}.pdf`);
+    }
 
     async function queueDeletes(ids) { const q = readQueue(); ids.forEach(id => { if (!q.some(item => item.op === 'delete' && item.id === id)) q.push({ op: 'delete', id }); }); writeQueue(q); setSyncStatus(true); await flushQueue(); }
     async function deleteOne(id) { await persistRecords(getAll().filter(r => r.id !== id)); selectedIds.delete(id); await queueDeletes([id]); updateRecCount(); renderRecords(); showToast('Kayıt silindi.'); }
@@ -1745,26 +1893,7 @@
       return dates[0] === dates[dates.length - 1] ? fmt(dates[0]) : `${fmt(dates[0])} – ${fmt(dates[dates.length - 1])}`;
     }
 
- function extractMinutesValue(sureText) {
-      const s = String(sureText || '').trim();
-      if (!s) return '';
-      const hMatch = s.match(/(\d+)\s*(saat|sa|h)/i);
-      const mMatch = s.match(/(\d+)\s*(dk|dakika|m)?/i);
-      if (hMatch) return Number(hMatch[1]) * 60 + (s.match(/(\d+)\s*dk/i) ? Number(s.match(/(\d+)\s*dk/i)[1]) : 0);
-      return mMatch ? Number(mMatch[1]) : s;
-    }
-
-    function formatDateSpanTR(list) {
-      const dates = list.map(r => getRecordISODate(r)).filter(Boolean).sort();
-      if (!dates.length) return new Date().toLocaleDateString('tr-TR');
-      const fmt = (iso) => {
-        const [y, m, d] = iso.split('-').map(Number);
-        return `${d} ${MONTHS_TR[m - 1]} ${y}`;
-      };
-      return dates[0] === dates[dates.length - 1] ? fmt(dates[0]) : `${fmt(dates[0])} – ${fmt(dates[dates.length - 1])}`;
-    }
-
- function exportRecordsExcel() {
+    function exportRecordsExcel() {
       const list = selectedIds.size ? getAll().filter(r => selectedIds.has(r.id)) : filteredRecords();
       if (!list.length) return showToast('Aktarılacak kayıt bulunamadı.');
 
@@ -1875,6 +2004,7 @@
       URL.revokeObjectURL(url);
       showToast(`${list.length} kayıt Arıza Bildirim Raporu olarak indirildi.`);
     }
+
     setupSignature('sig1','p_sig1'); setupSignature('sig2','p_sig2');
     setupDateSplits(); setupTimeSplits(); setupDateTimeSplits(); updateRangeLabels();
     window.addEventListener('online', () => { flushQueue().then(() => syncFromCloud(true)); });
