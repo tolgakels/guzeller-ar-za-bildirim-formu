@@ -598,8 +598,8 @@
         <button class="btn-ghost hidden" id="topBackToRecordsBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
         <button class="btn-ghost desktop-only" onclick="startNewForm()">＋ Yeni Form</button>
         <button class="btn-save desktop-only" onclick="saveForm()">✓ Kaydet</button>
-        <button class="btn-excel desktop-only hidden" id="topExcelBtn" onclick="exportRecordsExcel()">⇪ Excel</button>
         <button class="btn-pdf desktop-only" id="topPdfBtn" onclick="handleTopPDF()">⤓ PDF İndir</button>
+        <button class="btn-excel desktop-only" id="topExcelBtn" onclick="exportRecordsExcel()">⇪ Excel</button>
         <button class="btn-print desktop-only" onclick="printCurrent()">⎙ Yazdır</button>
         <button class="btn-ghost btn-exit" onclick="signOutUser()">Çıkış Yap</button>
       </div>
@@ -773,7 +773,7 @@
 
         <div class="form-footer-actions">
           <button type="button" class="btn-outline hidden" id="backToRecordsBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
-          <button type="button" class="btn-outline" onclick="startNewForm()">Yeni Form</button>
+          <button type="button" class="btn-excel" onclick="exportRecordsExcel()">⇪ Excel</button>
           <button type="button" class="btn-save" onclick="saveForm()">Kaydet</button>
           <button type="button" class="btn-pdf" onclick="downloadCurrentPDF()">PDF İndir</button>
           <button type="button" class="btn-print" onclick="printCurrent()">Yazdır</button>
@@ -1219,7 +1219,6 @@
       document.getElementById('recordsPage').classList.toggle('hidden', isForm);
       document.getElementById('navForm').classList.toggle('active', isForm);
       document.getElementById('navRecords').classList.toggle('active', !isForm);
-      document.getElementById('topExcelBtn')?.classList.toggle('hidden', isForm);
       if (!isForm) { renderRecords(); syncFromCloud(false); }
     }
 
@@ -1816,7 +1815,6 @@
               if (logoDataUrl) {
                 img.src = logoDataUrl;
               } else {
-                // file:// veya CORS kısıtında tainted canvas hatasını kesin önlemek için kaldır
                 img.remove();
               }
             } else if (!src.startsWith('data:image/')) {
@@ -1866,7 +1864,11 @@
     }
 
     function handleToolbarPDF() {
-      const list = selectedIds.size ? getAll().filter(r => selectedIds.has(r.id)) : filteredRecords();
+      const allFiltered = filteredRecords();
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const list = selectedIds.size
+        ? getAll().filter(r => selectedIds.has(r.id))
+        : allFiltered.slice(startIdx, startIdx + PAGE_SIZE);
       downloadRecordsAsPDF(list, `ariza_raporu_${new Date().toISOString().slice(0, 10)}.pdf`);
     }
 
@@ -1894,7 +1896,18 @@
     }
 
     function exportRecordsExcel() {
-      const list = selectedIds.size ? getAll().filter(r => selectedIds.has(r.id)) : filteredRecords();
+      let list;
+      if (currentPageName === 'form') {
+        // Form sayfasındaysa SADECE o an açık olan tek 1 formu al
+        list = [collectCurrentData(currentId, recordsCache.find(r => r.id === currentId))];
+      } else {
+        // Kayıtlar sayfasındaysa seçili olanları, yoksa ekrandaki sayfayı al
+        const allFiltered = filteredRecords();
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        list = selectedIds.size
+          ? getAll().filter(r => selectedIds.has(r.id))
+          : allFiltered.slice(startIdx, startIdx + PAGE_SIZE);
+      }
       if (!list.length) return showToast('Aktarılacak kayıt bulunamadı.');
 
       const esc = (v) => String(v ?? '')
@@ -2002,7 +2015,7 @@
       a.download = `ariza_bildirim_raporu_${new Date().toISOString().slice(0, 10)}.xls`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast(`${list.length} kayıt Arıza Bildirim Raporu olarak indirildi.`);
+      showToast(selectedIds.size ? `${list.length} seçili kayıt Excel olarak indirildi.` : `Sayfa ${currentPage} (${list.length} kayıt) Excel olarak indirildi.`);
     }
 
     setupSignature('sig1','p_sig1'); setupSignature('sig2','p_sig2');
