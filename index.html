@@ -1863,12 +1863,8 @@
       if (zoomedId) downloadSinglePDF(zoomedId);
     }
 
-    function handleToolbarPDF() {
-      const allFiltered = filteredRecords();
-      const startIdx = (currentPage - 1) * PAGE_SIZE;
-      const list = selectedIds.size
-        ? getAll().filter(r => selectedIds.has(r.id))
-        : allFiltered.slice(startIdx, startIdx + PAGE_SIZE);
+   function handleToolbarPDF() {
+      const list = selectedIds.size ? getAll().filter(r => selectedIds.has(r.id)) : filteredRecords();
       downloadRecordsAsPDF(list, `ariza_raporu_${new Date().toISOString().slice(0, 10)}.pdf`);
     }
 
@@ -1895,18 +1891,12 @@
       return dates[0] === dates[dates.length - 1] ? fmt(dates[0]) : `${fmt(dates[0])} – ${fmt(dates[dates.length - 1])}`;
     }
 
-    function exportRecordsExcel() {
+  function exportRecordsExcel() {
       let list;
       if (currentPageName === 'form') {
-        // Form sayfasındaysa SADECE o an açık olan tek 1 formu al
         list = [collectCurrentData(currentId, recordsCache.find(r => r.id === currentId))];
       } else {
-        // Kayıtlar sayfasındaysa seçili olanları, yoksa ekrandaki sayfayı al
-        const allFiltered = filteredRecords();
-        const startIdx = (currentPage - 1) * PAGE_SIZE;
-        list = selectedIds.size
-          ? getAll().filter(r => selectedIds.has(r.id))
-          : allFiltered.slice(startIdx, startIdx + PAGE_SIZE);
+        list = selectedIds.size ? getAll().filter(r => selectedIds.has(r.id)) : filteredRecords();
       }
       if (!list.length) return showToast('Aktarılacak kayıt bulunamadı.');
 
