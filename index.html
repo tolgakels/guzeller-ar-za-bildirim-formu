@@ -195,7 +195,22 @@
     .offline-dot { width: 7px; height: 7px; border-radius: 50%; background: #2dd4bf; box-shadow: 0 0 8px rgba(45, 212, 191, 0.7); }
     .offline-dot.pending { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.7); }
 
-    .topbar-center { display: flex; align-items: center; gap: 18px; }
+    .topbar-center { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+    .topbar-center .btn-new-top {
+      order: -1;
+      padding: 7px 12px;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .topbar-center .btn-new-top:hover {
+      background: rgba(56, 189, 248, 0.24);
+      color: #fff;
+    }
     .nav-tabs { display: inline-flex; align-items: center; gap: 20px; }
     .nav-tab {
       position: relative; background: none !important; border: 0 !important; border-radius: 0 !important;
@@ -264,7 +279,8 @@
       .container { grid-template-columns: 1fr; margin: 14px auto 24px; padding: 0 12px 24px; }
       .mobile-tabs { display: block; }
       .pane-hidden { display: none !important; }
-      .topbar .actions .desktop-only { display: none; }
+      .topbar .actions .desktop-only,
+      .topbar-center .desktop-only { display: none; }
     }
 
     @media (max-width: 640px) {
@@ -277,6 +293,7 @@
         width: auto;
         flex: 1 1 auto;
         justify-content: flex-start;
+        margin-left: 0;
       }
       .topbar .actions {
         width: auto;
@@ -300,10 +317,38 @@
 
     .editor { background: var(--surface); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--line); }
 
-    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 20px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
     .section-head:first-child { margin-top: 0; }
+    .section-head-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .section-head-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-left: auto;
+      text-align: right;
+    }
     .section-title { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--navy); }
     .step-num { width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--navy); display: grid; place-items: center; font-size: 11.5px; font-weight: 800; }
+    .btn-new-form-inline {
+      background: var(--navy);
+      color: #fff;
+      border: 1px solid var(--navy);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn-new-form-inline:hover { background: var(--navy-2); }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-2 .field { margin-bottom: 0; justify-content: space-between; }
@@ -588,6 +633,7 @@
       </div>
 
       <div class="topbar-center">
+        <button class="btn-new-top desktop-only" id="navNewForm" onclick="startNewForm()">＋ Yeni Form</button>
         <div class="nav-tabs">
           <button class="nav-tab active" id="navForm" onclick="goPage('form')">Form</button>
           <button class="nav-tab" id="navRecords" onclick="goPage('records')">Kayıtlar <span class="count-badge" id="recCount">0</span></button>
@@ -596,11 +642,6 @@
 
       <div class="actions">
         <button class="btn-ghost hidden" id="topBackToRecordsBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
-        <button class="btn-ghost desktop-only" onclick="startNewForm()">＋ Yeni Form</button>
-        <button class="btn-save desktop-only" onclick="saveForm()">✓ Kaydet</button>
-        <button class="btn-pdf desktop-only" id="topPdfBtn" onclick="handleTopPDF()">⤓ PDF İndir</button>
-        <button class="btn-excel desktop-only" id="topExcelBtn" onclick="exportRecordsExcel()">⇪ Excel</button>
-        <button class="btn-print desktop-only" onclick="printCurrent()">⎙ Yazdır</button>
         <button class="btn-ghost btn-exit" onclick="signOutUser()">Çıkış Yap</button>
       </div>
     </header>
@@ -618,8 +659,13 @@
     <main class="container" id="formPage">
       <section class="editor" id="formPane">
         <div class="section-head">
-          <div class="section-title"><span class="step-num">1</span> Arıza Bildirimi Yapan Bölüm</div>
-          <button type="button" class="btn-outline btn-sm hidden" id="editorTopBackBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
+          <div class="section-head-left">
+            <button type="button" class="btn-new-form-inline" id="editorNewFormBtn" onclick="startNewForm()">＋ Yeni Form</button>
+            <button type="button" class="btn-outline btn-sm hidden" id="editorTopBackBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
+          </div>
+          <div class="section-head-right">
+            <div class="section-title"><span class="step-num">1</span> Arıza Bildirimi Yapan Bölüm</div>
+          </div>
         </div>
 
         <div class="grid-2">
@@ -692,7 +738,9 @@
         </div>
 
         <div class="section-head">
-          <div class="section-title"><span class="step-num">2</span> Bakım Onarım Bölümü</div>
+          <div class="section-head-right">
+            <div class="section-title"><span class="step-num">2</span> Bakım Onarım Bölümü</div>
+          </div>
         </div>
 
         <div class="field">
@@ -1219,6 +1267,7 @@
       document.getElementById('recordsPage').classList.toggle('hidden', isForm);
       document.getElementById('navForm').classList.toggle('active', isForm);
       document.getElementById('navRecords').classList.toggle('active', !isForm);
+      document.getElementById('navNewForm')?.classList.toggle('hidden', !isForm);
       if (!isForm) { renderRecords(); syncFromCloud(false); }
     }
 
@@ -1676,6 +1725,7 @@
               <button class="btn-outline btn-sm" onclick="openZoom('${safeId}')">Önizle</button>
               <button class="btn-navy btn-sm" onclick="editRecord('${safeId}')">Düzenle</button>
               <button class="btn-pdf btn-sm" onclick="downloadSinglePDF('${safeId}')">PDF</button>
+              <button class="btn-excel btn-sm" onclick="exportSingleExcel('${safeId}')">Excel</button>
               <button class="btn-print btn-sm" onclick="printSingle('${safeId}')">Yazdır</button>
               <button class="btn-danger btn-sm" onclick="deleteOne('${safeId}')">Sil</button>
             </div>
@@ -1863,7 +1913,7 @@
       if (zoomedId) downloadSinglePDF(zoomedId);
     }
 
-   function handleToolbarPDF() {
+    function handleToolbarPDF() {
       const list = selectedIds.size ? getAll().filter(r => selectedIds.has(r.id)) : filteredRecords();
       downloadRecordsAsPDF(list, `ariza_raporu_${new Date().toISOString().slice(0, 10)}.pdf`);
     }
@@ -1891,13 +1941,28 @@
       return dates[0] === dates[dates.length - 1] ? fmt(dates[0]) : `${fmt(dates[0])} – ${fmt(dates[dates.length - 1])}`;
     }
 
-  function exportRecordsExcel() {
-      let list;
+    function exportSingleExcel(id) {
+      const rec = getAll().find(r => r.id === id);
+      if (!rec) return showToast('Kayıt bulunamadı.');
+      exportRecordsExcelList([rec], 'single');
+    }
+
+    function exportRecordsExcel() {
+      let list, mode;
       if (currentPageName === 'form') {
         list = [collectCurrentData(currentId, recordsCache.find(r => r.id === currentId))];
+        mode = 'form';
+      } else if (selectedIds.size) {
+        list = getAll().filter(r => selectedIds.has(r.id));
+        mode = 'selected';
       } else {
-        list = selectedIds.size ? getAll().filter(r => selectedIds.has(r.id)) : filteredRecords();
+        list = filteredRecords();
+        mode = 'all';
       }
+      exportRecordsExcelList(list, mode);
+    }
+
+    function exportRecordsExcelList(list, mode) {
       if (!list.length) return showToast('Aktarılacak kayıt bulunamadı.');
 
       const esc = (v) => String(v ?? '')
@@ -2005,7 +2070,10 @@
       a.download = `ariza_bildirim_raporu_${new Date().toISOString().slice(0, 10)}.xls`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast(selectedIds.size ? `${list.length} seçili kayıt Excel olarak indirildi.` : `Sayfa ${currentPage} (${list.length} kayıt) Excel olarak indirildi.`);
+      if (mode === 'form') showToast('Form Excel olarak indirildi.');
+      else if (mode === 'single') showToast('Kayıt Excel olarak indirildi.');
+      else if (mode === 'selected') showToast(`${list.length} seçili kayıt Excel olarak indirildi.`);
+      else showToast(`${list.length} kayıt Excel olarak indirildi.`);
     }
 
     setupSignature('sig1','p_sig1'); setupSignature('sig2','p_sig2');
