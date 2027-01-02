@@ -1054,7 +1054,7 @@
     const sigHistory = { sig1: [], sig2: [] }, sigHandlers = {};
 
     let pickerMode = 'date', pickerTargetId = null;
-    let pickerYear = 2026, pickerMonth = 11, pickerDay = 29;
+    let pickerYear = 2027, pickerMonth = 0, pickerDay = 2;
     const MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 
     function escapeHTML(s) {
@@ -1082,6 +1082,23 @@
         if (!Number.isNaN(ts) && ts > 0) return new Date(ts).toISOString().slice(0, 10);
       }
       return '';
+    }
+
+    function getRecordTimestamp(r) {
+      if (r && r.updated_at) {
+        const t = Date.parse(r.updated_at);
+        if (!Number.isNaN(t)) return t;
+      }
+      if (r && r.id && String(r.id).startsWith('f_')) {
+        const ts = Number(String(r.id).slice(2).split('_')[0]);
+        if (!Number.isNaN(ts) && ts > 0) return ts;
+      }
+      const iso = getRecordISODate(r);
+      if (iso) {
+        const t = Date.parse(iso + 'T00:00:00');
+        if (!Number.isNaN(t)) return t;
+      }
+      return 0;
     }
 
     function getReadableSavedAt(r) {
@@ -1182,7 +1199,7 @@
         const merged = new Map();
         localList.forEach(r => { if (r?.id) merged.set(r.id, r); });
         idbList.forEach(r => { if (r?.id) merged.set(r.id, r); });
-        mergedList = [...merged.values()].sort((a, b) => (b.id || '').localeCompare(a.id || ''));
+        mergedList = [...merged.values()].sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a));
       }
       recordsCache = currentUser ? mergedList.filter(r => !r.user_id || r.user_id === currentUser.id) : mergedList;
       writeLocalFallback(mergedList);
@@ -1233,7 +1250,14 @@
       if (!navigator.onLine) { await loadAllRecords(); updateRecCount(); renderRecords(); return; }
       const { data, error } = await sb.from('formlar').select('id, data, updated_at').eq('user_id', currentUser.id).order('updated_at', { ascending: false });
       if (!error && Array.isArray(data)) {
-        await persistRecords(data.map(row => ({ ...row.data, id: row.id, user_id: currentUser.id })));
+        const cloudList = data.map(row => ({ ...row.data, id: row.id, user_id: currentUser.id, updated_at: row.updated_at }));
+        const queue = readQueue();
+        const pendingDeletes = new Set(queue.filter(q => q.op === 'delete').map(q => q.id));
+        const pendingUpserts = queue.filter(q => q.op === 'upsert' && q.data).map(q => ({ ...q.data, id: q.id, user_id: currentUser.id }));
+        const mergedMap = new Map();
+        cloudList.forEach(r => { if (!pendingDeletes.has(r.id)) mergedMap.set(r.id, r); });
+        pendingUpserts.forEach(r => mergedMap.set(r.id, r));
+        await persistRecords([...mergedMap.values()]);
         updateRecCount(); renderRecords();
         if (notify) showToast('Buluttaki kayıtlar güncellendi.');
       }
@@ -1625,13 +1649,15 @@
     function collectCurrentData(idOverride, existingRecord) {
       const val = id => document.getElementById(id)?.value || '';
       const cikisTarih = val('f_cikis_tarih');
+      const nowIso = new Date().toISOString();
       return {
         id: idOverride || currentId || makeFormId(),
         user_id: currentUser?.id || existingRecord?.user_id || '',
         cikis_tarih: cikisTarih,
-        isoDate: cikisTarih || existingRecord?.isoDate || new Date().toISOString().slice(0,10),
+        isoDate: cikisTarih || existingRecord?.isoDate || nowIso.slice(0,10),
         savedAt: isEditingExisting ? (existingRecord?.savedAt || new Date().toLocaleString('tr-TR')) : new Date().toLocaleString('tr-TR'),
         updatedAt: new Date().toLocaleString('tr-TR'),
+        updated_at: nowIso,
         saat_cikis: val('f_saat_cikis'), saat_bildirim: val('f_saat_bildirim'),
         makine: val('f_makine'), tanim: val('f_tanim'), sorumlu1: val('f_sorumlu1'),
         nedenler: [...document.querySelectorAll('#nedenChecks input:checked')].map(i => i.value),
@@ -1677,7 +1703,12 @@
         const matchQ = !q || [r.makine, r.tanim, r.gideren, r.sorumlu1, getReadableSavedAt(r), formatISOToTR(getRecordISODate(r))].some(v => (v || '').toLowerCase().includes(q));
         const rDate = getRecordISODate(r);
         return matchQ && (!from || (rDate && rDate >= from)) && (!to || (rDate && rDate <= to));
-      }).sort((a, b) => String(a[sortKey] || '').localeCompare(String(b[sortKey] || ''), 'tr') * sortDir);
+      }).sort((a, b) => {
+        if (sortKey === 'savedAt') {
+          return (getRecordTimestamp(b) - getRecordTimestamp(a)) * (sortDir === -1 ? 1 : -1);
+        }
+        return String(a[sortKey] || '').localeCompare(String(b[sortKey] || ''), 'tr') * sortDir;
+      });
     }
 
     function clearFilters() { document.getElementById('searchInput').value = ''; document.getElementById('dateFrom').value = ''; document.getElementById('dateTo').value = ''; currentPage = 1; updateRangeLabels(); renderRecords(); }
