@@ -521,6 +521,52 @@
       max-width: 210mm; width: 100%; margin: 0 auto 12px; background: var(--navy); color: #fff;
       padding: 11px 15px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
+    #zoomModal {
+  align-items: center;
+  justify-content: flex-start;
+  overflow-y: auto;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+#zoomModal .modal-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+#zoomPaperContainer {
+  width: 100%;
+  max-width: 210mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.zoom-paper-scaler {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+.zoom-paper-scaler .paper {
+  transform-origin: top center;
+  flex-shrink: 0;
+}
+@media (max-width: 860px) {
+  #zoomModal .modal-toolbar strong {
+    width: 100%;
+    font-size: 13px;
+  }
+  #zoomModal .modal-toolbar > div {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px !important;
+  }
+  #zoomModal .modal-toolbar button {
+    padding: 7px 6px;
+    font-size: 11.5px;
+  }
+}
 
     .picker-card { width: 100%; max-width: 360px; background: #fff; border-radius: 16px; padding: 18px; box-shadow: var(--shadow-lg); border: 1px solid var(--line); }
     .picker-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 700; color: var(--navy); }
@@ -1796,8 +1842,37 @@
 
     function handleToolbarPrint() { if (selectedIds.size > 0) return printSelected(); return showToast('Yazdırmak için en az bir kayıt seçin.'); }
     function handleTopPDF() { return currentPageName === 'records' ? handleToolbarPDF() : downloadCurrentPDF(); }
-    function openZoom(id) { const r = getAll().find(x => x.id === id); if (!r) return; zoomedId = id; document.getElementById('modalTitle').textContent = `${r.makine || 'Form'} · ${getReadableSavedAt(r)}`; document.getElementById('zoomPaperContainer').innerHTML = buildPaperHTML(r); document.getElementById('zoomModal').classList.remove('hidden'); }
-    function closeModal() { document.getElementById('zoomModal').classList.add('hidden'); }
+    function fitZoomPapers() {
+  const modal = document.getElementById('zoomModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  const container = document.getElementById('zoomPaperContainer');
+  const availWidth = Math.max(260, (container?.clientWidth || window.innerWidth - 24));
+  container.querySelectorAll('.zoom-paper-scaler').forEach((scaler) => {
+    const paper = scaler.querySelector('.paper');
+    if (!paper) return;
+    paper.style.transform = 'none';
+    const naturalW = paper.offsetWidth || 794;
+    const naturalH = paper.scrollHeight || paper.offsetHeight || 1123;
+    const scale = Math.min(1, availWidth / naturalW);
+    paper.style.transform = `scale(${scale})`;
+    scaler.style.height = `${Math.ceil(naturalH * scale)}px`;
+  });
+}
+
+function openZoom(id) {
+  const r = getAll().find(x => x.id === id);
+  if (!r) return;
+  zoomedId = id;
+  document.getElementById('modalTitle').textContent = `${r.makine || 'Form'} · ${getReadableSavedAt(r)}`;
+  document.getElementById('zoomPaperContainer').innerHTML = `<div class="zoom-paper-scaler">${buildPaperHTML(r)}</div>`;
+  document.getElementById('zoomModal').classList.remove('hidden');
+  requestAnimationFrame(() => requestAnimationFrame(fitZoomPapers));
+}
+
+function closeModal() {
+  document.getElementById('zoomModal').classList.add('hidden');
+  document.getElementById('zoomPaperContainer').innerHTML = '';
+}
 
     async function waitForPrintImages(container) {
       const imgs = [...container.querySelectorAll('img')];
@@ -2109,7 +2184,7 @@
 
     setupSignature('sig1','p_sig1'); setupSignature('sig2','p_sig2');
     setupDateSplits(); setupTimeSplits(); setupDateTimeSplits(); updateRangeLabels();
-    window.addEventListener('online', () => { flushQueue().then(() => syncFromCloud(true)); });
+   window.addEventListener('resize', fitZoomPapers);
 
     (async () => {
       const savedRemember = localStorage.getItem(REMEMBER_KEY);
