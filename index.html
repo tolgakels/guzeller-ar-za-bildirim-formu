@@ -195,21 +195,12 @@
     .offline-dot { width: 7px; height: 7px; border-radius: 50%; background: #2dd4bf; box-shadow: 0 0 8px rgba(45, 212, 191, 0.7); }
     .offline-dot.pending { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.7); }
 
-    .topbar-center { display: flex; align-items: center; gap: 16px; margin-left: auto; }
-    .topbar-center .btn-new-top {
-      order: -1;
-      padding: 7px 12px;
-      border-radius: 9px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #e0f2fe;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .topbar-center .btn-new-top:hover {
-      background: rgba(56, 189, 248, 0.24);
-      color: #fff;
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      margin-left: auto;
     }
     .nav-tabs { display: inline-flex; align-items: center; gap: 20px; }
     .nav-tab {
@@ -279,8 +270,7 @@
       .container { grid-template-columns: 1fr; margin: 14px auto 24px; padding: 0 12px 24px; }
       .mobile-tabs { display: block; }
       .pane-hidden { display: none !important; }
-      .topbar .actions .desktop-only,
-      .topbar-center .desktop-only { display: none; }
+      .topbar .actions .desktop-only { display: none; }
     }
 
     @media (max-width: 640px) {
@@ -289,16 +279,11 @@
       .topbar .brand-logo { width: 48px; height: 48px; }
       .topbar .brand-text strong { font-size: 20px; white-space: normal; }
 
-      .topbar-center {
-        width: auto;
-        flex: 1 1 auto;
-        justify-content: flex-start;
+      .topbar-right {
+        width: 100%;
         margin-left: 0;
-      }
-      .topbar .actions {
-        width: auto;
-        margin-left: auto;
-        justify-content: flex-end;
+        justify-content: space-between;
+        gap: 10px;
       }
       .nav-tabs { gap: 16px; }
       .nav-tab.active::after { bottom: -10px; }
@@ -317,38 +302,10 @@
 
     .editor { background: var(--surface); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--line); }
 
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 20px 0 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--line);
-    }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
     .section-head:first-child { margin-top: 0; }
-    .section-head-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .section-head-right {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-left: auto;
-      text-align: right;
-    }
     .section-title { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--navy); }
     .step-num { width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--navy); display: grid; place-items: center; font-size: 11.5px; font-weight: 800; }
-    .btn-new-form-inline {
-      background: var(--navy);
-      color: #fff;
-      border: 1px solid var(--navy);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .btn-new-form-inline:hover { background: var(--navy-2); }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-2 .field { margin-bottom: 0; justify-content: space-between; }
@@ -422,42 +379,202 @@
     .sig-cell { height: 92px; }
     .sig-cell img { max-height: 68px; max-width: 100%; display: block; margin: 4px auto 0; }
 
-    /* Kayıtlar Sayfası */
-    .records-page { max-width: 1360px; margin: 24px auto; padding: 0 18px 44px; }
-    .kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
-    @media (max-width: 720px) { .kpi-row { grid-template-columns: 1fr; } }
-    .kpi-card {
-      display: flex; align-items: center; justify-content: space-between; background: #ffffff;
-      border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    /* Kayıtlar Sayfası - Prof & Şık Üst Alan */
+    #recordsPage.records-page { max-width: 1360px; margin: 22px auto; padding: 0 18px 44px; }
+    #recordsPage .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
     }
-    .kpi-label { font-size: 12px; font-weight: 600; color: #64748b; }
-    .kpi-val { font-size: 28px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; line-height: 1.1; margin-top: 4px; }
-    .kpi-chip { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
-    .kpi-chip.total { background: #eff6ff; color: #1e3a8a; }
-    .kpi-chip.stop { background: #fef2f2; color: #b91c1c; }
-    .kpi-chip.sel { background: #f0fdf4; color: #0f766e; }
+    @media (max-width: 720px) { #recordsPage .kpi-row { grid-template-columns: 1fr; } }
 
-    .records-toolbar {
-      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); margin-bottom: 16px; overflow: hidden;
+    #recordsPage .kpi-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: 0 10px 26px -14px rgba(11, 19, 43, 0.22);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
-    .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; }
-    .toolbar-row + .toolbar-row { background: #f8fafc; border-top: 1px solid #e2e8f0; }
-    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .records-toolbar .btn-sm { height: 33px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-    .records-toolbar .btn-excel { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
-    .records-toolbar .btn-excel:hover { background: #dcfce7; }
-    .records-toolbar .btn-pdf { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .records-toolbar .btn-pdf:hover { background: #dbeafe; }
-    .records-toolbar .btn-print { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
-    .records-toolbar .btn-print:hover { background: #ffe4e6; }
-    .records-toolbar .btn-danger { background: #fff; color: #b91c1c; border: 1px solid #fecaca; }
-    .records-toolbar .range-box {
-      height: 34px; padding: 0 8px; border-radius: 8px; background: #ffffff; border: 1px solid #cbd5e1;
-      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; font-weight: 600;
+    #recordsPage .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, #0b132b 0%, #38bdf8 100%);
     }
-    .records-toolbar .range-btn { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 3px 8px; font-size: 12px; color: #0f172a; }
-    .records-toolbar #searchInput { flex: 1 1 240px; max-width: 340px; height: 34px; padding: 0 12px; border-radius: 8px; font-size: 13px; background: #ffffff; border: 1px solid #cbd5e1; }
+    #recordsPage .kpi-card:nth-child(2)::before {
+      background: linear-gradient(90deg, #991b1b 0%, #ef4444 100%);
+    }
+    #recordsPage .kpi-card:nth-child(3)::before {
+      background: linear-gradient(90deg, #0f766e 0%, #2dd4bf 100%);
+    }
+    #recordsPage .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: #94a3b8;
+      box-shadow: 0 16px 32px -16px rgba(11, 19, 43, 0.28);
+    }
+    #recordsPage .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+    #recordsPage .kpi-val {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #0b132b;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.08;
+      margin-top: 6px;
+    }
+    #recordsPage .kpi-chip {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    #recordsPage .kpi-chip.total { background: #e0f2fe; color: #0369a1; }
+    #recordsPage .kpi-chip.stop { background: #fee2e2; color: #b91c1c; }
+    #recordsPage .kpi-chip.sel { background: #ccfbf1; color: #0f766e; }
+
+    #recordsPage .records-toolbar {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      box-shadow: 0 12px 28px -14px rgba(11, 19, 43, 0.2);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    #recordsPage .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+    }
+    #recordsPage .toolbar-row:first-child {
+      background: linear-gradient(90deg, #060b19 0%, #0b132b 58%, #122042 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #recordsPage .toolbar-row + .toolbar-row {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+    #recordsPage .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    #recordsPage .records-toolbar .btn-sm {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    #recordsPage .records-toolbar .toolbar-row:first-child .btn-outline {
+      background: rgba(255, 255, 255, 0.09);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    #recordsPage .records-toolbar .toolbar-row:first-child .btn-outline:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+    }
+    #recordsPage .records-toolbar .toolbar-row:first-child .btn-danger {
+      background: rgba(185, 28, 28, 0.24);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+    }
+    #recordsPage .records-toolbar .toolbar-row:first-child .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+      color: #ffffff;
+    }
+    #recordsPage .records-toolbar .toolbar-row:first-child .btn-excel {
+      background: #0f766e;
+      color: #ffffff;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+    }
+    #recordsPage .records-toolbar .toolbar-row:first-child .btn-excel:hover:not(:disabled) {
+      background: #115e59;
+    }
+    #recordsPage .records-toolbar .toolbar-row:first-child .btn-pdf {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+    #recordsPage .records-toolbar .toolbar-row:first-child .btn-pdf:hover:not(:disabled) {
+      background: #1e40af;
+    }
+    #recordsPage .records-toolbar .toolbar-row:first-child .btn-print {
+      background: #b91c1c;
+      color: #ffffff;
+      border: 1px solid rgba(252, 165, 165, 0.35);
+    }
+    #recordsPage .records-toolbar .toolbar-row:first-child .btn-print:hover:not(:disabled) {
+      background: #991b1b;
+    }
+    #recordsPage .records-toolbar .toolbar-row:first-child button:disabled {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(226, 232, 240, 0.36);
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: none;
+    }
+    #recordsPage .records-toolbar .range-box {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #475569;
+      font-weight: 600;
+    }
+    #recordsPage .records-toolbar .range-box:focus-within {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(11, 19, 43, 0.09);
+    }
+    #recordsPage .records-toolbar .range-btn {
+      height: 26px;
+      padding: 0 9px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 12px;
+      color: #0f172a;
+    }
+    #recordsPage .records-toolbar .range-btn:hover { background: #e2e8f0; }
+    #recordsPage .records-toolbar #searchInput {
+      flex: 1 1 250px;
+      max-width: 360px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+    }
+    #recordsPage .records-toolbar #searchInput:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(11, 19, 43, 0.09);
+    }
 
     .table-wrap { background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.045); overflow-x: auto; }
     table.records-table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 13px; }
@@ -701,17 +818,17 @@
         </div>
       </div>
 
-      <div class="topbar-center">
-        <button class="btn-new-top desktop-only" id="navNewForm" onclick="startNewForm()">＋ Yeni Form</button>
+      <div class="topbar-right">
         <div class="nav-tabs">
+          <button class="nav-tab desktop-only" id="navNewForm" onclick="startNewForm()">＋ Yeni Form</button>
           <button class="nav-tab active" id="navForm" onclick="goPage('form')">Form</button>
           <button class="nav-tab" id="navRecords" onclick="goPage('records')">Kayıtlar <span class="count-badge" id="recCount">0</span></button>
         </div>
-      </div>
 
-      <div class="actions">
-        <button class="btn-ghost hidden" id="topBackToRecordsBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
-        <button class="btn-ghost btn-exit" onclick="signOutUser()">Çıkış Yap</button>
+        <div class="actions">
+          <button class="btn-ghost hidden" id="topBackToRecordsBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
+          <button class="btn-ghost btn-exit" onclick="signOutUser()">Çıkış Yap</button>
+        </div>
       </div>
     </header>
 
@@ -728,13 +845,8 @@
     <main class="container" id="formPage">
       <section class="editor" id="formPane">
         <div class="section-head">
-          <div class="section-head-left">
-            <button type="button" class="btn-new-form-inline" id="editorNewFormBtn" onclick="startNewForm()">＋ Yeni Form</button>
-            <button type="button" class="btn-outline btn-sm hidden" id="editorTopBackBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
-          </div>
-          <div class="section-head-right">
-            <div class="section-title"><span class="step-num">1</span> Arıza Bildirimi Yapan Bölüm</div>
-          </div>
+          <div class="section-title"><span class="step-num">1</span> Arıza Bildirimi Yapan Bölüm</div>
+          <button type="button" class="btn-outline btn-sm hidden" id="editorTopBackBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
         </div>
 
         <div class="grid-2">
@@ -807,9 +919,7 @@
         </div>
 
         <div class="section-head">
-          <div class="section-head-right">
-            <div class="section-title"><span class="step-num">2</span> Bakım Onarım Bölümü</div>
-          </div>
+          <div class="section-title"><span class="step-num">2</span> Bakım Onarım Bölümü</div>
         </div>
 
         <div class="field">
@@ -890,9 +1000,7 @@
 
         <div class="form-footer-actions">
           <button type="button" class="btn-outline hidden" id="backToRecordsBtn" onclick="cancelEditAndGoBack()">← Geri Gel</button>
-          <button type="button" class="btn-excel" onclick="exportRecordsExcel()">⇪ Excel</button>
           <button type="button" class="btn-save" onclick="saveForm()">Kaydet</button>
-          <button type="button" class="btn-pdf" onclick="downloadCurrentPDF()">PDF İndir</button>
           <button type="button" class="btn-print" onclick="printCurrent()">Yazdır</button>
         </div>
       </section>
@@ -968,7 +1076,6 @@
       <div class="records-toolbar">
         <div class="toolbar-row">
           <div class="toolbar-group">
-            <button class="btn-navy btn-sm" onclick="startNewForm()">＋ Yeni Form</button>
             <button class="btn-outline btn-sm" id="barSelectAllBtn" onclick="toggleSelectAllFiltered()">Tümünü Seç</button>
             <button class="btn-outline btn-sm" onclick="openDateSelectModal()">Tarih Aralığındakileri Seç</button>
             <button class="btn-outline btn-sm" id="barClearSelBtn" onclick="clearAllSelections()" disabled>Seçimi Kaldır</button>
@@ -1021,7 +1128,6 @@
     <div class="bottom-bar">
       <button class="btn-outline" onclick="startNewForm()">Yeni</button>
       <button class="btn-save" onclick="saveForm()">Kaydet</button>
-      <button class="btn-pdf" onclick="downloadCurrentPDF()">PDF</button>
       <button class="btn-print" onclick="printCurrent()">Yazdır</button>
     </div>
   </div>
@@ -1359,7 +1465,6 @@
       document.getElementById('recordsPage').classList.toggle('hidden', isForm);
       document.getElementById('navForm').classList.toggle('active', isForm);
       document.getElementById('navRecords').classList.toggle('active', !isForm);
-      document.getElementById('navNewForm')?.classList.toggle('hidden', !isForm);
       if (!isForm) { renderRecords(); syncFromCloud(false); }
     }
 
@@ -1863,7 +1968,8 @@
     }
 
     function handleToolbarPrint() { if (selectedIds.size > 0) return printSelected(); return showToast('Yazdırmak için en az bir kayıt seçin.'); }
-    function handleTopPDF() { return currentPageName === 'records' ? handleToolbarPDF() : downloadCurrentPDF(); }
+    function openZoom(id) { const r = getAll().find(x => x.id === id); if (!r) return; zoomedId = id; document.getElementById('modalTitle').textContent = `${r.makine || 'Form'} · ${getReadableSavedAt(r)}`; document.getElementById('zoomPaperContainer').innerHTML = `<div class="zoom-paper-scaler">${buildPaperHTML(r)}</div>`; document.getElementById('zoomModal').classList.remove('hidden'); requestAnimationFrame(() => { fitZoomPapers(); setTimeout(fitZoomPapers, 120); }); }
+    function closeModal() { document.getElementById('zoomModal').classList.add('hidden'); document.getElementById('zoomPaperContainer').innerHTML = ''; }
 
     function fitZoomPapers() {
       const modal = document.getElementById('zoomModal');
@@ -1880,24 +1986,6 @@
         scaler.style.width = `${Math.floor(naturalW * scale)}px`;
         scaler.style.height = `${Math.ceil(naturalH * scale)}px`;
       });
-    }
-
-    function openZoom(id) {
-      const r = getAll().find(x => x.id === id);
-      if (!r) return;
-      zoomedId = id;
-      document.getElementById('modalTitle').textContent = `${r.makine || 'Form'} · ${getReadableSavedAt(r)}`;
-      document.getElementById('zoomPaperContainer').innerHTML = `<div class="zoom-paper-scaler">${buildPaperHTML(r)}</div>`;
-      document.getElementById('zoomModal').classList.remove('hidden');
-      requestAnimationFrame(() => {
-        fitZoomPapers();
-        setTimeout(fitZoomPapers, 120);
-      });
-    }
-
-    function closeModal() {
-      document.getElementById('zoomModal').classList.add('hidden');
-      document.getElementById('zoomPaperContainer').innerHTML = '';
     }
 
     async function waitForPrintImages(container) {
@@ -1919,7 +2007,7 @@
     function printZoomed() { if (zoomedId) printSingle(zoomedId); }
     function printSelected() { printList(getAll().filter(r => selectedIds.has(r.id))); }
 
-    /* PDF İndir (Resim Tabanlı A4 - Logo Gömülü) */
+    /* PDF İndir (Kayıtlar sayfası için) */
     function imgElementToDataURL(imgEl) {
       if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return '';
       try {
@@ -1989,16 +2077,10 @@
           const imgs = [...paper.querySelectorAll('img')];
           for (const img of imgs) {
             const src = img.getAttribute('src') || '';
-            if (!src) {
-              img.remove();
-              continue;
-            }
+            if (!src) { img.remove(); continue; }
             if (src.includes('logo.png')) {
-              if (logoDataUrl) {
-                img.src = logoDataUrl;
-              } else {
-                img.remove();
-              }
+              if (logoDataUrl) img.src = logoDataUrl;
+              else img.remove();
             } else if (!src.startsWith('data:image/')) {
               img.remove();
             }
@@ -2029,11 +2111,6 @@
       } finally {
         host.remove();
       }
-    }
-
-    function downloadCurrentPDF() {
-      const rec = collectCurrentData(currentId, recordsCache.find(r => r.id === currentId));
-      downloadRecordsAsPDF([rec], `ariza_formu_${new Date().toISOString().slice(0, 10)}.pdf`);
     }
 
     function downloadSinglePDF(id) {
@@ -2076,18 +2153,8 @@
     }
 
     function exportRecordsExcel() {
-      let list, mode;
-      if (currentPageName === 'form') {
-        list = [collectCurrentData(currentId, recordsCache.find(r => r.id === currentId))];
-        mode = 'form';
-      } else if (selectedIds.size) {
-        list = getAll().filter(r => selectedIds.has(r.id));
-        mode = 'selected';
-      } else {
-        list = filteredRecords();
-        mode = 'all';
-      }
-      exportRecordsExcelList(list, mode);
+      const list = selectedIds.size ? getAll().filter(r => selectedIds.has(r.id)) : filteredRecords();
+      exportRecordsExcelList(list, selectedIds.size ? 'selected' : 'all');
     }
 
     function exportRecordsExcelList(list, mode) {
@@ -2198,8 +2265,7 @@
       a.download = `ariza_bildirim_raporu_${new Date().toISOString().slice(0, 10)}.xls`;
       a.click();
       URL.revokeObjectURL(url);
-      if (mode === 'form') showToast('Form Excel olarak indirildi.');
-      else if (mode === 'single') showToast('Kayıt Excel olarak indirildi.');
+      if (mode === 'single') showToast('Kayıt Excel olarak indirildi.');
       else if (mode === 'selected') showToast(`${list.length} seçili kayıt Excel olarak indirildi.`);
       else showToast(`${list.length} kayıt Excel olarak indirildi.`);
     }
